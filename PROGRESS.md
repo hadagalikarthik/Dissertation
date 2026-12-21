@@ -206,6 +206,7 @@ Source: `results/agent-results.txt`, `python3 test_agent.py`.
 | DEC-024 | Explicit primary OWASP ASI01/ASI02/ASI07 mappings; related ASI03/LLM01/LLM03 | Documented research framing | Official 2026 OWASP sources, current gateway controls and stated limitations |
 | DEC-025 | Document every stage's problem, purpose, threat/control/evidence and viva rationale | User requirement | Demonstrate research relevance, technical understanding and meaningful evaluation |
 | DEC-026 | Compare Qwen3.5:9b prompt-based classification against pretrained and fine-tuned DeBERTa in Milestone 10 | User agreed; planned | Viva question on multiple models; evaluate detection effectiveness, latency and memory on identical held-out inputs (§8.1.1) |
+| DEC-027 | Public-facing README with separate academic abstract | User approved; implemented | Preserve original Draft v0.1, explain project problem, architecture, evidence and roadmap for GitHub readers |
 
 The refined dissertation title and high-level research architecture are recovered; official approval and formal numerical targets are not evidenced. Record later corrections with dates and source rather than deleting historical context.
 
@@ -517,5 +518,13 @@ agentshield-pq/.venv/bin/python -B -m unittest discover -s agentshield-pq/poc/ag
 - **Technical outcome:** The user now understands the sequence of prompt gate, ACL-filtered retrieval, document gate, agent proposal, contextual risk, deterministic scope, signing and verification, as well as how the gateway reports blocking stages. The original automated and live experiment records remain independently documented above. These new results are researcher-reported; no independent assistant rerun performed for this tutorial update.
 - **Changed files:** Updated the three Markdown memory files for the completed walkthrough and the Milestone 7 learning plan. No source code, dataset, model or experiment artifact changes.
 - **Next hands-on step:** Milestone 7.1, inspect the existing contextual dataset and understand the supervised task, ground-truth labels and controlled counterfactual pairs. Then review split design, generation, serialization, fine-tuning, checkpoint reload and evaluation. Proceed to Milestone 8 only after the researcher understands the initial dataset/training/evaluation workflow.
+
+## 17. Repository presentation improvement — 2026-12-22 (IST)
+
+- **User-approved change:** Refactor the GitHub landing page into a project README; retain the original Draft v0.1 abstract verbatim under docs/ABSTRACT.md.
+- **README contents:** Project aim and threat problem, OWASP mapping, high-level Mermaid architecture, implemented capabilities, accurately labeled pilot metrics and limitations, local prerequisites/quick start, repository layout, proposed remaining milestones and links to research documents.
+- **Changed files:** README.md, new docs/ABSTRACT.md, PROJECT_CONTEXT.md (paths and reference), AGENTS.md (documentation convention), PROGRESS.md (decision and change record).
+- **Evidence:** Original abstract preserved as the exact original README prefix before the advisory/architecture links. Dependency versions referenced in README were confirmed from the existing local virtual environment. Documentation-only update; no new model, code, training run or security regression execution. Existing key handling is a separate user-directed task.
+- **Learning checkpoint:** Milestone 7.1 dataset inspection is underway, before reviewing dataset splits, serialization, fine-tuning and evaluation. Resume with the researcher's output from Step 7.1.
 
 End of current checkpoint.

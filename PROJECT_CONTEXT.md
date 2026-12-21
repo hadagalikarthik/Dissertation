@@ -10,6 +10,8 @@ This document preserves the reconciled dissertation architecture and research co
 
 The original [AI Security Project Ideas](https://chatgpt.com/share/6b292ab3-a2ac-83ec-9336-507d726f21d9) conversation was independently reopened and reviewed on 2026-12-21. Its visible brainstorming responses, questionnaire selections and continuation discussion establish Project F as core, optional Project I, PQC core with optional QML, the cybersecurity operations use case, refined title, candidate technology stack, datasets, E1–E6 comparisons and indicative 20-week plan. Some earlier questionnaire responses are recoverable only via assistant summaries. The shared snapshot jumps from the final planning questionnaire directly to uploaded results. Exact abstract deadline, formal institutional approval, detailed PoC instructions and the next numbered step are unavailable. Local terminal logs and repository inspection independently establish the current implementation checkpoint.
 
+The public-facing overview is maintained in [README.md](README.md); the original academic abstract is preserved in [docs/ABSTRACT.md](docs/ABSTRACT.md) as Draft v0.1.
+
 ## 2. Project identity, researcher profile, motivation and scope
 
 | Field | Current state |
@@ -168,7 +170,8 @@ Direct repository inspection on 2026-12-21 identified the following structure:
 ├── AGENTS.md                        # agent working instructions
 ├── PROJECT_CONTEXT.md               # research and architecture
 ├── PROGRESS.md                      # checkpoint, tests and history
-├── README.md                        # draft abstract 0.1
+├── README.md                        # public project overview
+├── docs/ABSTRACT.md                  # preserved draft dissertation abstract 0.1
 ├── images/Architecture.png
 ├── pqc-news-and-advisories.md
 ├── results/                         # ignored local evidence

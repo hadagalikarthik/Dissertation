@@ -80,4 +80,4 @@ After every meaningful development session:
 - Update PROGRESS.md with date, goal, changed files, exact commands, actual test results (including failures/skips), evidence, decisions and rationale, blockers, and next smallest action with acceptance criteria. Preserve previous results and explicitly correct stale claims.
 - Update PROJECT_CONTEXT.md when durable scope, architecture, research decisions, dependencies or experimental design change. Mark proposed versus confirmed details.
 - Update AGENTS.md for changes to collaboration instructions, repository conventions and regular build/test commands.
-- Cross-check all three files. Distinguish newly run tests from historical evidence and keep evidence traceable.
+- Cross-check all three files. Distinguish newly run tests from historical evidence and keep evidence traceable. Maintain README.md as the public-facing project overview with observed findings, current limitations and quick-start instructions; keep dissertation abstract revisions under docs/ABSTRACT.md.
