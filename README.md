@@ -15,4 +15,7 @@ The expected outcome is a functional real-time security gateway that demonstrate
 
 Keywords: Artificial Intelligence, Machine Learning, Agentic AI, Retrieval-Augmented Generation, Prompt Injection, Cybersecurity, Post-Quantum Cryptography, ML-DSA, Transformer Models, Runtime Security.
 
+#### [PQC Articles and Advisories](./pqc-news-and-advisories.md)
+
+### Architecture Diagram/Flow
 ![Architecture diagram](./images/Architecture.png)
