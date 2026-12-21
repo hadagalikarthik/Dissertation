@@ -14,3 +14,5 @@ The framework will be implemented and evaluated using a cybersecurity operations
 The expected outcome is a functional real-time security gateway that demonstrates the feasibility, effectiveness and limitations of integrating AI-based threat detection with post-quantum cryptographic controls for securing agentic AI applications.
 
 Keywords: Artificial Intelligence, Machine Learning, Agentic AI, Retrieval-Augmented Generation, Prompt Injection, Cybersecurity, Post-Quantum Cryptography, ML-DSA, Transformer Models, Runtime Security.
+
+![Architecture diagram](./images/Architecture.png)
