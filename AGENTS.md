@@ -1,0 +1,83 @@
+# AgentShield-PQ — Agent instructions
+
+## Start each session
+
+- Read [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) and [PROGRESS.md](PROGRESS.md) before implementation. They preserve the dissertation decisions, architecture, researcher preferences, experiment design, evidence history and current next step.
+- Work from the Git root `~/Desktop/BITS/Dissertation`. The application PoC is in `agentshield-pq/`. Inspect Git status, actual source, dependencies and relevant logs; preserve existing user changes.
+- Distinguish confirmed choices, observed results, proposed designs and unresolved historical details. The [original dissertation conversation](https://chatgpt.com/share/6b292ab3-a2ac-83ec-9336-507d726f21d9) is a primary source.
+
+## Research guardrails
+
+- Project F is core: a context-aware Agentic RAG security gateway using fine-tuned pretrained transformers, independent deterministic authorization and post-quantum signed permits verified before execution.
+- Project I (signed document provenance) and quantum machine learning are optional. PQC is core. Preserve these boundaries unless the researcher changes scope.
+- Demonstrate a Cybersecurity Operations AI Assistant in a synthetic enterprise environment. Retain E1–E6 AI security comparisons, the planned pretrained/fine-tuned DeBERTa versus Qwen prompt-based classifier comparison (PROJECT_CONTEXT.md §8.1.1), and unsigned, ECDSA P-256 and ML-DSA-44 cryptographic comparisons.
+- Favor incremental reproducible work on the Apple M4 Mac, public or synthetic datasets, pretrained model fine-tuning, a real-time working prototype, and rigorous comparative analysis. Discuss material changes in scope, architecture or evaluation with the researcher.
+- Keep the working title and research objectives in PROJECT_CONTEXT.md. Formal approval, exact deadlines and detailed historical PoC instructions remain open. Use [PROJECT_CONTEXT.md §7.1–7.4](PROJECT_CONTEXT.md#71-owasp-risk-mapping-for-the-dissertation) for OWASP mappings, use cases, threat assumptions, milestone problem statements and viva preparation.
+
+## Researcher-led implementation and viva preparation
+
+The researcher requested hands-on learning starting after the first autonomous PoC implementation milestones. Use the current walkthrough numbering in PROJECT_CONTEXT.md §7.4 and the learning checkpoint in PROGRESS.md.
+
+- Begin each milestone with the problem being solved, why it matters in an enterprise setting, relevant threat and OWASP risk (or technical feasibility objective), expected technical outcome and its relationship to the dissertation.
+- Explain concepts and design choices incrementally. Provide one manageable hands-on step at a time with the specific working directory, source file, commands/code, expected outputs, and rationale.
+- The researcher creates/edits files and runs implementation and experiment commands. Wait for their reported results, answer questions, and interpret the evidence before progressing. Execute development tasks autonomously only when explicitly requested by the researcher.
+- Distinguish actual implemented/tested behavior, user-reported hands-on outcomes, proposed production use cases and unverified assumptions. If a step has limitations or fails, explain the significance and record it.
+- For ML milestones, first walk through the dataset task, semantic ground-truth labels and example pairs; then explain split integrity, input serialization, trainable parameters, training/evaluation and measured limitations before asking the researcher to rerun training.
+- Record the problem, threat model, control, evidence, residual limitation and viva explanation for each meaningful step or milestone in PROGRESS.md. Maintain durable problem/OWASP/control mapping in PROJECT_CONTEXT.md §7.1–7.4. Use official versioned OWASP references and avoid claims of complete risk elimination or compliance.
+
+## Implementation and security
+
+- Treat model output, retrieved content and proposed tool arguments as untrusted. Independently validate schema, principal, task scope and authorization. Isolate the trusted signer; verify permits, freshness and replay state before execution. Fail closed on security errors.
+- Use maintained cryptographic providers and retain ML-DSA-44 for the PoC. Keep test private keys, credentials, tokens and sensitive incident data out of commits and logs. Use synthetic fixtures and mock side effects.
+- Reuse the existing Python agent and crypto fixtures where appropriate. Retain qwen3.5:9b with thinking disabled unless a justified comparison warrants changing models. Check installed dependencies before adding new ones.
+- Make small, reviewable changes. Prefer explicit schema, policy and serialization boundaries; test rejected actions against observable state. Never claim formal benchmark performance from smoke tests.
+- Existing .gitignore excludes the entire PoC and results directories. Establish safe source tracking before relying on Git to convey implementation; never force-add private keys. Do not commit or publish without the researcher's direction.
+
+## Reproducibility
+
+From the Git root:
+
+```bash
+git status --short --branch
+agentshield-pq/.venv/bin/python --version
+agentshield-pq/.venv/bin/python -m pip list
+# Requires local Ollama and the selected model; runs three prompts.
+agentshield-pq/.venv/bin/python agentshield-pq/poc/agent/test_agent.py
+```
+
+The agent runner now returns the Ollama message and retains its original three-prompt CLI when invoked directly. Run the verified integrated PoC and regression suite from the Git root:
+
+```bash
+# Offline model snapshot, automatically selects MPS or CPU.
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 agentshield-pq/.venv/bin/python -B agentshield-pq/poc/classifier/classifier_smoke.py
+# Local Ollama required; creates temporary test keys and synthetic in-memory tickets.
+agentshield-pq/.venv/bin/python -B agentshield-pq/poc/agent/authorized_demo.py
+# Full gateway: offline cached classifier, synthetic RAG, local Ollama and temporary keys.
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 agentshield-pq/.venv/bin/python -B agentshield-pq/poc/agent/gateway_demo.py
+# Deterministic authorization and gateway regressions; no Ollama or ML runtime required.
+agentshield-pq/.venv/bin/python -B -m unittest discover -s agentshield-pq/poc/agent -p 'test_*.py' -v
+```
+
+The gateway classifies the complete user input and each retrieved document before passing context to Ollama. Block flagged, malformed, overlength or failed classifier inputs. The demo uses a trusted synthetic principal and exact preselected ticket scope, permission-filtered lexical retrieval, independently checked affirmative task grammar and incident-evidence consistency, ML-DSA-44 signed permits, and a public-key-only verifier. Preserve fail-closed behavior and the attack tests. The live risk checks remain deterministic. The contextual transformer was fine-tuned and evaluated offline; its validation-selected threshold is a pilot setting and its held-out misses preclude using it as an authorization substitute. Preserve independent authorization and injection gates. Persistent replay state, real identity and process-separated services remain future work.
+
+## Contextual action-risk training and evaluation
+
+Run from the Git root using the existing virtual environment and cached model:
+
+```bash
+agentshield-pq/.venv/bin/python -B agentshield-pq/poc/contextual_risk/dataset.py
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 agentshield-pq/.venv/bin/python -B agentshield-pq/poc/contextual_risk/train_evaluate.py
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 agentshield-pq/.venv/bin/python -B agentshield-pq/poc/contextual_risk/predict_contextual.py
+agentshield-pq/.venv/bin/python -B -m unittest discover -s agentshield-pq/poc/contextual_risk -p 'test_*.py' -v
+```
+
+The dataset comprises synthetic incident-family-disjoint train/validation/test splits. Keep labels independent of existing detector output, exclude labels/reasons/split IDs from model input, and choose epochs/thresholds using validation only. Preserve selected weights, raw predictions, data hashes and metrics under `poc/contextual_risk/artifacts/`. The shipped safetensors contains only the trainable final block, pooler and classifier parameters; it must be loaded over the pinned local base revision. Never overwrite the cached original injection detector. The pilot evaluation compares identical preconstructed action/context records and is separate from live end-to-end gateway and formal E1–E6 experiments.
+
+## Maintain project memory
+
+After every meaningful development session:
+
+- Update PROGRESS.md with date, goal, changed files, exact commands, actual test results (including failures/skips), evidence, decisions and rationale, blockers, and next smallest action with acceptance criteria. Preserve previous results and explicitly correct stale claims.
+- Update PROJECT_CONTEXT.md when durable scope, architecture, research decisions, dependencies or experimental design change. Mark proposed versus confirmed details.
+- Update AGENTS.md for changes to collaboration instructions, repository conventions and regular build/test commands.
+- Cross-check all three files. Distinguish newly run tests from historical evidence and keep evidence traceable.

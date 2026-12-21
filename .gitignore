@@ -1,2 +1,3 @@
-terminal-results.txt
-agentshield-pq
+results
+*results.txt
+agentshield-pq/.venv
