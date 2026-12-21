@@ -1,7 +1,9 @@
 # Dissertation
-Dissertation abstract — Draft version 0.1
+## Dissertation abstract — Draft version 0.1
+
 The following is our preliminary abstract. I have deliberately avoided claiming any performance improvements before we have experimental results.
-Design and Development of a Context-Aware AI Security Gateway for Agentic RAG Applications Using Post-Quantum Cryptographic Authorization
+
+## Design and Development of a Context-Aware AI Security Gateway for Agentic RAG Applications Using Post-Quantum Cryptographic Authorization
 
 The increasing adoption of Large Language Models (LLMs) and agentic Retrieval-Augmented Generation (RAG) systems in enterprise environments has introduced new cybersecurity challenges, including indirect prompt injection, manipulation of agent behaviour, unauthorised tool execution and integrity violations. Conventional security mechanisms may be insufficient to address the contextual and semantic nature of these threats. Furthermore, advancements in quantum computing raise concerns regarding the long-term security of conventional public-key cryptographic mechanisms.
 
