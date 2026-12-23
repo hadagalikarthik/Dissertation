@@ -75,6 +75,28 @@ Milestone 7's synthetic pilot and hands-on walkthrough are complete. Milestone 8
 
 The dataset comprises synthetic incident-family-disjoint train/validation/test splits. Keep labels independent of existing detector output, exclude labels/reasons/split IDs from model input, and choose epochs/thresholds using validation only. Preserve selected weights, raw predictions, data hashes and metrics under `poc/contextual_risk/artifacts/`. The shipped safetensors contains only the trainable final block, pooler and classifier parameters; it must be loaded over the pinned local base revision. Never overwrite the cached original injection detector. The pilot evaluation compares identical preconstructed action/context records and is separate from live end-to-end gateway and formal E1–E6 experiments.
 
+## Milestone 8 results and Milestone 9 continuation
+
+The researcher completed the v2 contextual experiment (PROGRESS.md §20; PROJECT_CONTEXT.md §8.3.2). Preserve v1 and both v2 artifact directories, the 816-record datasets_v2 dataset, and evaluation_v2 predictions. The weighted v2 selected checkpoint improved test recall to 88.46% but missed nine risks and failed the 95% target. Existing gateway and OR-combined results are offline simulations. Keep learned contextual models offline until M9 shadow evaluation. Treat the now-inspected v2 holdout as diagnostic for future improvements. Separate deepset fine-tuning and fixed public evaluation are complete (PROGRESS.md §21, PROJECT_CONTEXT.md §8.3.3). Preserve original detector plus injection artifacts/weight_1 and weight_3 and evaluation/metrics.json. Validation-selected weighted threshold .35 attains 90% deepset recall and 62.83% NotInject FPR; standard threshold .09 attains 93.33% and 66.37%. Both fail the provisional 95% test recall and 30% hard-negative FPR criteria. M9 is observation-only shadow evaluation of learned components; shadow errors/disagreements must not grant or deny operations. Use new held-out data for later optimization claims, since public test results have now been inspected. Do not merge injection labels into contextual authorization truth or claim test independence until model training overlap is considered. Keep raw public source provenance and audit license evidence before redistribution.
+
+Researcher-run v2 reproduction commands (from agentshield-pq with .venv active):
+```bash
+python poc/contextual_risk/dataset_v2.py
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/contextual_risk/train_recall_utility.py --risk-weight 1
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/contextual_risk/train_recall_utility.py --risk-weight 3
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/contextual_risk/evaluate_v2.py
+```
+
+Separate injection reproduction (from agentshield-pq with .venv active):
+```bash
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/classifier/evaluate_injection_baseline.py
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/classifier/train_injection.py --injection-weight 1
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/classifier/train_injection.py --injection-weight 3
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/classifier/evaluate_injection_models.py
+```
+
+The reproduced evaluation uses already frozen configurations. Keep training and final evaluation separate in new experiments; apply the researcher-led workflow.
+
 ## Maintain project memory
 
 After every meaningful development session:

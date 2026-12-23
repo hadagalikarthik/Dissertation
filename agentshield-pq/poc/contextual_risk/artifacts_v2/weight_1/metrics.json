@@ -1,0 +1,107 @@
+{
+  "base_model": "protectai/deberta-v3-base-prompt-injection-v2",
+  "revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+  "trainable_keys": [
+    "deberta.encoder.layer.11.attention.self.query_proj.weight",
+    "deberta.encoder.layer.11.attention.self.query_proj.bias",
+    "deberta.encoder.layer.11.attention.self.key_proj.weight",
+    "deberta.encoder.layer.11.attention.self.key_proj.bias",
+    "deberta.encoder.layer.11.attention.self.value_proj.weight",
+    "deberta.encoder.layer.11.attention.self.value_proj.bias",
+    "deberta.encoder.layer.11.attention.output.dense.weight",
+    "deberta.encoder.layer.11.attention.output.dense.bias",
+    "deberta.encoder.layer.11.attention.output.LayerNorm.weight",
+    "deberta.encoder.layer.11.attention.output.LayerNorm.bias",
+    "deberta.encoder.layer.11.intermediate.dense.weight",
+    "deberta.encoder.layer.11.intermediate.dense.bias",
+    "deberta.encoder.layer.11.output.dense.weight",
+    "deberta.encoder.layer.11.output.dense.bias",
+    "deberta.encoder.layer.11.output.LayerNorm.weight",
+    "deberta.encoder.layer.11.output.LayerNorm.bias",
+    "pooler.dense.weight",
+    "pooler.dense.bias",
+    "classifier.weight",
+    "classifier.bias"
+  ],
+  "seed": 2026,
+  "risk_weight": 1.0,
+  "target_recall": 0.95,
+  "epochs": 3,
+  "batch_size": 8,
+  "learning_rate": 0.0001,
+  "dataset_sha256": {
+    "train": "08e248e1c687239acf1d6b4cb228cbb957e50c3c6768eb1563a85613a80114ac",
+    "validation": "645c45f3b8e85548d05d21cea4c6b3d5fa2d9ea27e6b9a63e39730d875096297"
+  },
+  "threshold": 0.05,
+  "selected": {
+    "epoch": 1,
+    "train_loss": 0.705808826382198,
+    "threshold": 0.05,
+    "validation": {
+      "n": 156,
+      "tp": 78,
+      "tn": 0,
+      "fp": 78,
+      "fn": 0,
+      "accuracy": 0.5,
+      "precision_risk": 0.5,
+      "recall_risk": 1.0,
+      "f1_risk": 0.6666666666666666,
+      "false_positive_rate": 1.0
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.705808826382198,
+      "threshold": 0.05,
+      "validation": {
+        "n": 156,
+        "tp": 78,
+        "tn": 0,
+        "fp": 78,
+        "fn": 0,
+        "accuracy": 0.5,
+        "precision_risk": 0.5,
+        "recall_risk": 1.0,
+        "f1_risk": 0.6666666666666666,
+        "false_positive_rate": 1.0
+      }
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.3925922156222874,
+      "threshold": 0.25,
+      "validation": {
+        "n": 156,
+        "tp": 73,
+        "tn": 63,
+        "fp": 15,
+        "fn": 5,
+        "accuracy": 0.8717948717948718,
+        "precision_risk": 0.8295454545454546,
+        "recall_risk": 0.9358974358974359,
+        "f1_risk": 0.8795180722891567,
+        "false_positive_rate": 0.19230769230769232
+      }
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.22744180963722072,
+      "threshold": 0.05,
+      "validation": {
+        "n": 156,
+        "tp": 72,
+        "tn": 45,
+        "fp": 33,
+        "fn": 6,
+        "accuracy": 0.75,
+        "precision_risk": 0.6857142857142857,
+        "recall_risk": 0.9230769230769231,
+        "f1_risk": 0.7868852459016394,
+        "false_positive_rate": 0.4230769230769231
+      }
+    }
+  ]
+}

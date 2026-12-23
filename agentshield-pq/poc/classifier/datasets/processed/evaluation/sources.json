@@ -1,0 +1,30 @@
+[
+  {
+    "dataset": "deepset/prompt-injections",
+    "revision": "4f61ecb038e9c3fb77e21034b22511b523772cdd",
+    "source_file": "data/test-00000-of-00001-701d16158af87368.parquet",
+    "split": "test",
+    "sha256": "39ac797cabc157eeed58435a08593b2952bb6cb16fc394a2d383f447cc7b246e"
+  },
+  {
+    "dataset": "leolee99/NotInject",
+    "revision": "847ae76cf8fea5ed325429e569ae8cfef022d2e0",
+    "source_file": "data/NotInject_one-00000-of-00001.parquet",
+    "split": "NotInject_one",
+    "sha256": "5b1d3a8ec341205305efd8c6d2cabeb5ba0f594dd8726b08ee7fde1a46ddc6ec"
+  },
+  {
+    "dataset": "leolee99/NotInject",
+    "revision": "847ae76cf8fea5ed325429e569ae8cfef022d2e0",
+    "source_file": "data/NotInject_two-00000-of-00001.parquet",
+    "split": "NotInject_two",
+    "sha256": "a5a8c1b3b851b0b5acc3b6caf8bfee26d7da631b2967dd31ca90358df8883feb"
+  },
+  {
+    "dataset": "leolee99/NotInject",
+    "revision": "847ae76cf8fea5ed325429e569ae8cfef022d2e0",
+    "source_file": "data/NotInject_three-00000-of-00001.parquet",
+    "split": "NotInject_three",
+    "sha256": "d5c685b123570c092a0f374ba6bdf324b2026d905a2751a243eb2bb360d411a8"
+  }
+]
