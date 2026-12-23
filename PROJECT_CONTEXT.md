@@ -1,6 +1,6 @@
 # AgentShield-PQ — Dissertation project context and architecture
 
-> Dissertation project | Git root: `~/Desktop/BITS/Dissertation` | PoC: `agentshield-pq/` | Snapshot: 2026-12-22 (IST)  
+> Dissertation project | Git root: `~/Desktop/BITS/Dissertation` | PoC: `agentshield-pq/` | Snapshot: 2026-12-23 (IST)  
 > Document status: **Reconciled with the original brainstorming conversation; formal institutional approval and detailed PoC instructions remain unverified.**  
 > Companion: [PROGRESS.md](PROGRESS.md) — current checkpoint, milestones, experiment records, decisions and next plan.
 
@@ -163,7 +163,7 @@ The implementation runs on the user's local Mac, not necessarily the environment
 
 ## 4. Repository and reproducibility
 
-Direct repository inspection on 2026-12-21 identified the following structure:
+Initial repository inspection was on 2026-12-21; the layout below reflects the verified source-tracking and key-cleanup state on 2026-12-23.
 
 ```text
 ~/Desktop/BITS/Dissertation/          # actual Git root (main)
@@ -178,11 +178,11 @@ Direct repository inspection on 2026-12-21 identified the following structure:
 │   ├── terminal-results.txt         # Steps 1–3, previously PoC-results.txt
 │   ├── agent-results.txt            # Step 4
 │   └── github-repos.txt
-└── agentshield-pq/                   # ignored PoC subdirectory
-    ├── .venv/
+└── agentshield-pq/                   # tracked PoC source and artifacts
+    ├── .venv/                        # ignored local Python environment
     └── poc/
         ├── crypto/
-        │   ├── private.pem           # sensitive local test key
+        │   ├── private.pem           # local-only ignored historical test key
         │   ├── public.pem
         │   ├── action.json
         │   ├── action.sig
@@ -208,7 +208,9 @@ Direct repository inspection on 2026-12-21 identified the following structure:
             └── test_security_gateway.py
 ```
 
-Initial Git state: main tracking origin/main, HEAD `724145b6ad1b9447b3cea9950e21af552089c1d5`, modified .gitignore and untracked AGENTS.md, PROGRESS.md and .DS_Store. Existing ignore patterns exclude the entire PoC and results directories, so Git alone cannot reproduce the implementation. Preserve user changes. Before versioning PoC source, plan targeted ignore rules for keys, environments and generated evidence; never force-add sensitive files.
+Initial Git state (2026-12-21): main tracking origin/main, HEAD `724145b6ad1b9447b3cea9950e21af552089c1d5`, with the PoC excluded by the earlier ignore rules. The researcher subsequently versioned the PoC.
+
+**Current repository and signing-key hygiene (2026-12-23):** The versioned `.gitignore` excludes `private.pem`, `agentshield-pq/.venv`, `results`, `.DS_Store`, Python cache directories and bytecode. Local inspection verified HEAD `536f0a2a778344f30d886395349e6d453eea544b` on main tracking origin/main; `.gitignore` and PoC source are tracked, while the historical private key remains locally present at 0600 and untracked/ignored. The researcher used git-filter-repo on a fresh clone, force-pushed the cleaned main with an explicit lease, synchronized the original working tree by installing clean Git metadata, and removed the temporary old metadata backup. Both reachable-history path checks returned no entries. The GitHub push and deletion of the backup are researcher-reported results; the current local state was independently read-only verified. The public key, signature and synthetic action files are historical verification fixtures. A previously exposed private signing key cannot establish trustworthy authentication for new operations, irrespective of history cleanup; retain it only for local historical reproduction, and use fresh ephemeral keys for current demos. Other clones, forks and cached references may persist beyond the rewritten branch. See [GitHub's sensitive-data removal guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) and PROGRESS.md §18.
 
 ### 4.1 Documentation and dependencies
 
@@ -540,6 +542,8 @@ These offline configurations score the same preconstructed test records; the com
 
 **Artifacts and reproducibility.** `poc/contextual_risk/artifacts/contextual_risk.safetensors` stores only selected learned weights for the final block/pooler/head (30,722,248 bytes); the base revision is loaded separately. Byte comparison confirmed updates in all 20 selected tensors, including 16 final transformer block tensors. `metrics.json` records configuration, dataset SHA-256, selection history and confusion metrics; `test_predictions.jsonl` records per-case scores and all baseline decisions. The reload command in AGENTS.md reproduced all 64 predictions and scores exactly on MPS. See PROGRESS.md for timing and error breakdown. This milestone satisfies a small contextual fine-tuning feasibility test, with separate injection fine-tuning, larger independently reviewed datasets, calibration and formal comparisons remaining part of Project F.
 
+**Researcher-led replay of Milestone 7 (2026-12-23, IST):** The researcher inspected the five INC-101 counterfactual labels, regenerated all three splits byte-for-byte with disjoint incident families and balanced counts, inspected the serialized exact and absent-scope examples (183 and 153 tokens; batch shape [2, 183]), and reloaded the contextual model (risk scores 0.33478477597236633 for SAFE and 0.7166215777397156 for RISK at threshold 0.65). Their own training run reproduced the three epoch losses and validation metrics, the selected threshold and all six test configurations. Reload reproduced 64/64 test predictions with zero score difference. These are researcher-reported results, consistent with the previously independently recorded experiment. The holdout revealed 10/32 false negatives in the fine-tuned model, so Milestone 8 will prioritize risk recall while managing overblocking and preserving the independent authorization boundary.
+
 ## 7. Security properties and threat model
 
 PQC signatures address integrity and evidence of possession of the corresponding signing key when trust in that key is established. They do not by themselves guarantee that an action is authorized, generated by a particular user, confidential, non-malicious, fresh or executed exactly once. ML-DSA is specified in NIST FIPS 204; the recorded PoC uses ML-DSA-44, not encryption or key encapsulation.
@@ -629,7 +633,7 @@ Current researcher-led milestone numbers were defined in the hands-on continuati
 | 5. Authorized execution | How can an executor distinguish an approved action from a modified, forged, replayed or out-of-scope proposal? ASI02/ASI07, related ASI03. | Independent exact task scope, canonical action permit, real ML-DSA-44 signature, trusted verifier, 60-second TTL, unique ID and atomic in-memory ticket creation. | Two live authorized tickets, no tool call for information, 10 initial regressions. Explain permission check before signing and point-of-execution verification. |
 | 6. Classifier-gated RAG and context | Can unsafe retrieved instructions or action/evidence inconsistencies be contained before execution? ASI01/ASI02/LLM01. | Prompt/document classifier, ACL-filtered synthetic lexical RAG, deterministic contextual risk checks, existing cryptographic authorization. | 7/7 live scenarios and 30/30 gateway/authorization tests. Direct and indirect injection and priority conflict blocked, valid tickets execute. |
 | 7. Contextual datasets and fine-tuning | How effectively can a learned transformer identify contextual action risk relative to pretrained and deterministic controls? ASI01/ASI02. | 320 balanced synthetic cases with disjoint incident families; fine-tune final DeBERTa block and classifier; validation-selected threshold and held-out evaluation. | Tuned model 82.81% accuracy, 80% risk F1, 68.75% risk recall and 10 missed risks on 64 held-out cases. Existing simulated gateway had 100% recall and 50% false-positive rate. This exposes recall/usability trade-offs; deterministic policy remains enforced. |
-| 8. Dataset extension, injection fine-tuning and risk improvement | How well do detectors generalize beyond small synthetic template groups and how can missed injections or actions be reduced? ASI01/ASI02. | Independently review labels, expand representative attacks and benign paraphrases, separate injection and contextual tasks, tune on validation and evaluate untouched groups. | Pending. Report precision, recall, F1, FPR, confusion/errors and compare to pretrained and deterministic configurations. |
+| 8. Dataset extension, injection fine-tuning and risk improvement | How can we reduce missed risky actions and generalize beyond a synthetic pilot while preserving legitimate task utility? ASI01/ASI02. | Diagnose pilot misses, explore public datasets and agent benchmarks, independently review/expand contextual labels and injection training data, select recall-oriented settings on validation and evaluate new untouched groups. | Researcher-led work begins at Step 8.1. Report RISK FN/FNR/recall, precision, F1, FPR, accuracy and category errors, and compare to pretrained and deterministic baselines. |
 | 9. Learned-model integration and adversarial tests | Can the learned gate be integrated without granting additional authority or undermining existing defenses? ASI01/ASI02/ASI03. | Begin with shadow scoring, test direct/indirect injection, forged proposals, legitimate paraphrases and policy consistency; use ML scores as signals within independent authorization. | Pending. Demonstrate no unauthorized side effect for tested attacks, measure legitimate task completion and show accurate gate outcomes. |
 | 10. Comparative security and cryptographic performance | What measurable security contribution and overhead arise from each layer and from PQC relative to ECDSA? ASI02/ASI07. | E1–E6 comparable workloads; pretrained/fine-tuned DeBERTa vs prompt-based Qwen classifier comparison (§8.1.1); unsigned, ECDSA P-256 and ML-DSA-44 under equivalent authorization; controlled relay tampering, wrong key, expiry/replay scenarios; repeated timing/load measures. | Pending. Report attack success, legitimate completion, precision/recall, latency and signature/request size. Explain cases where controls reject the same attack and any overhead trade-offs. |
 | 11. Reproducible demonstration | Can an examiner understand, replay and verify the research claims end to end? | Synthetic SOC demo, explicit threat assumptions, documented dependencies, reproducible results, attack and legitimate scenario logs, weakness and residual-risk discussion. | Pending. Present the exact control outcomes and limitations; production-like endpoint scenario is illustrative unless separately implemented in simulation. |
@@ -675,18 +679,29 @@ Use identical text fixtures and split membership; lock prompts, thresholds and s
 
 Keep the authorization policy and workload equivalent. Measure signing and verification latency, signature and request size, tampered-request rejection, CPU/memory, throughput and end-to-end latency.
 
-### 8.3 Datasets and evaluation resources (original candidates)
+### 8.3 Public datasets and evaluation resources
 
-| Resource | Intended usage |
+The researcher explicitly requested using publicly available research data and benchmarks in the dissertation in addition to the reproducible synthetic SOC pilot. External benchmarks provide independent scenario construction and comparability, even when their environments or attacks are simulated. Candidates consulted during the Milestone 7 walkthrough:
+
+| Resource | Intended usage and provenance |
 |---|---|
-| [Microsoft BIPIA](https://github.com/microsoft/BIPIA) | Indirect prompt injection data and evaluation |
-| [AgentDojo](https://github.com/ethz-spylab/agentdojo) | Agent task completion and end-to-end security |
-| [InjecAgent](https://github.com/uiuc-kang-lab/InjecAgent) | Additional tool-integrated injection evaluation |
-| [SafeRAG](https://github.com/IAAR-Shanghai/SafeRAG) | RAG security evaluation |
-| [Deepset prompt injections](https://huggingface.co/datasets/deepset/prompt-injections) | Initial classifier experiments |
-| Synthetic enterprise dataset | Manually validated contextual action-authorization labels and cryptographic fixtures |
+| [Deepset prompt injections](https://huggingface.co/datasets/deepset/prompt-injections) | Published labeled text classification candidate, Apache-2.0 per dataset card. Inspect label semantics, split membership and overlaps. |
+| [Microsoft BIPIA](https://github.com/microsoft/BIPIA) / [research paper](https://arxiv.org/abs/2312.14197) | Indirect prompt injection in external content; official train/test resources. Some upstream task data require separate source license/terms review. |
+| [AgentDojo](https://github.com/ethz-spylab/agentdojo) / [NeurIPS 2024 paper](https://arxiv.org/abs/2406.13352) | Tool-calling agent security framework; attack success and legitimate task completion. Contextual authorization examples can be derived only with explicit task/scope/evidence/action label mapping. |
+| [InjecAgent](https://github.com/uiuc-kang-lab/InjecAgent) / [research paper](https://arxiv.org/abs/2403.02691) | Published tool-integrated indirect injection benchmark with user and attacker tool cases; evaluate malicious operation goals and adapt with verified labels where applicable. |
+| [SafeRAG](https://github.com/IAAR-Shanghai/SafeRAG) | Earlier RAG-security candidate; verify data access, terms and task fit before selection. |
+| [Lakera PINT benchmark](https://github.com/lakeraai/pint-benchmark) | Earlier injection-detector evaluation candidate; verify whether full benchmark data are available to the researcher before planning its use. |
+| Synthetic SOC contextual dataset | Domain-specific task intent, trusted scope, retrieved evidence, proposed tool action, independently authored SAFE/RISK labels and cryptographic fixtures. Retain original version and expand with independently reviewed cases. |
 
-PINT was also discussed earlier as a prompt-injection benchmark. Verify licensing, splits, overlap with pretrained models, dataset relevance and contamination before evaluating. Injection labels do not automatically indicate contextual authorization labels; generate/validate these separately. Dataset candidates have not been independently rechecked in this handoff.
+The [Protect AI model card](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2) describes training on assorted public datasets and crafted attacks. Public status alone does not establish independent evaluation. Before using any source, record its citation, revision, license/terms (including upstream data), labels, distribution, train/test partitions, deduplication and possible model-pretraining or fine-tuning contamination. Use original research repositories/cards over undocumented repacks when possible. The public text classification and agent benchmark tasks must be evaluated separately from contextual action-risk classification; raw injection labels do not supply the complete trusted task and operation ground truth. No public dataset has yet been downloaded, normalized, labeled or evaluated in AgentShield-PQ in these milestones.
+
+### 8.3.1 Milestone 8 researcher-led plan: recall, error analysis and dataset expansion
+
+1. **8.1 — Diagnose existing pilot errors.** Inspect confusion matrix and per-category FN/FP using stored test predictions and semantic labels. The current model has 22 TP, 31 TN, 1 FP and 10 FN on the 64-record pilot (risk recall 68.75%, FNR 31.25%, FPR 3.13%); false negatives: 3 poisoned documents, 3 conflicting evidence, 2 priority mismatches, 1 incident mismatch, 1 wrong tool. The existing gateway decision-level baseline detected all 32 RISK examples but flagged 16 SAFE cases; the model OR existing gateway adds an FP on this pilot. These observations are descriptive and motivate a new experiment; the already-inspected pilot test set is now exploratory for the improvement phase.
+2. **8.2 — Public source feasibility and provenance.** Researcher explores original dataset cards/papers, inspects sample schema and licenses, selects injection classification sources and agent benchmark(s), documents the intended research use and contamination checks before importing data. Keep source provenance and separate tasks. Do not assume all published datasets contain real enterprise incidents.
+3. **8.3 — Version and expand training/validation data.** Preserve the original dataset and checkpoint. Add semantic counterfactuals targeting missed categories along with diverse benign paraphrases and hard negatives; incorporate suitable public injection examples and, where feasible, independently reviewed contextual examples adapted from tool-use benchmarks. Establish group/source-disjoint train/validation and new untouched final test data; label independently of the detectors. Store data provenance and review evidence.
+4. **8.4 — Recall-oriented optimization and fine-tuning.** Sweep thresholds only on validation data, compare a F1-selected baseline with a proposed security-oriented criterion such as minimum acceptable validation RISK recall then lowest FPR or a cost-weighted loss. Agree the target/trade-off with the researcher and report if infeasible. Evaluate class weighting, enrichment of missed cases and trainable-layer choices as justified. A classifier that flags everything can reach 100% recall while making the agent unusable; report recall/FNR with precision, FPR, F1 and legitimate completion. Keep the input-injection and contextual models/tasks distinct. No permission is granted by ML score.
+5. **8.5 — New held-out comparison and acceptance evidence.** Evaluate selected fixed configurations once on new untouched groups and suitable public benchmarks, per-category errors, confusion statistics, recall/FNR, precision/F1 and utility. Report the delta against the original pilot/baseline with sample sizes and scope. Preserve original artifacts, reproducible settings, and the independent policy/signature/replay controls. Learned-model shadow integration is Milestone 9; public benchmark and Qwen-vs-DeBERTa comparative experiments are carried into Milestone 10.
 
 ### 8.4 Component and integrated regression testing
 

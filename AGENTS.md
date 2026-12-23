@@ -31,7 +31,7 @@ The researcher requested hands-on learning starting after the first autonomous P
 - Use maintained cryptographic providers and retain ML-DSA-44 for the PoC. Keep test private keys, credentials, tokens and sensitive incident data out of commits and logs. Use synthetic fixtures and mock side effects.
 - Reuse the existing Python agent and crypto fixtures where appropriate. Retain qwen3.5:9b with thinking disabled unless a justified comparison warrants changing models. Check installed dependencies before adding new ones.
 - Make small, reviewable changes. Prefer explicit schema, policy and serialization boundaries; test rejected actions against observable state. Never claim formal benchmark performance from smoke tests.
-- Existing .gitignore excludes the entire PoC and results directories. Establish safe source tracking before relying on Git to convey implementation; never force-add private keys. Do not commit or publish without the researcher's direction.
+- The PoC source, datasets and model artifacts are tracked; the versioned .gitignore excludes private.pem, the local virtual environment, local result logs, and generated caches. Never force-add a private key. The previously exposed standalone test key is retained locally for historical fixture reproduction only; generate fresh ephemeral signing keys for new demos. Verify staged filenames using `git diff --cached --name-status` when handling sensitive files. Do not commit or publish without the researcher's direction.
 
 ## Reproducibility
 
@@ -70,6 +70,8 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 agentshield-pq/.venv/bin/python -B agent
 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 agentshield-pq/.venv/bin/python -B agentshield-pq/poc/contextual_risk/predict_contextual.py
 agentshield-pq/.venv/bin/python -B -m unittest discover -s agentshield-pq/poc/contextual_risk -p 'test_*.py' -v
 ```
+
+Milestone 7's synthetic pilot and hands-on walkthrough are complete. Milestone 8 prioritizes reducing RISK false negatives while tracking false positives and legitimate task utility. Choose thresholds and checkpoints with an explicitly documented validation-only security/utility criterion; retain independent deterministic authorization, and report failure cases. The pilot test set has already informed error analysis, so use new untouched evaluation groups for subsequent research claims. Keep versioned datasets and artifacts, audit public dataset citation, license, provenance, label semantics, duplicates and possible overlap with model training data. Select public injection datasets and agent benchmarks alongside independently reviewed SOC contextual data; raw prompt-injection labels alone do not label authorized actions. Follow PROJECT_CONTEXT.md §8.3 and the Milestone 8 plan.
 
 The dataset comprises synthetic incident-family-disjoint train/validation/test splits. Keep labels independent of existing detector output, exclude labels/reasons/split IDs from model input, and choose epochs/thresholds using validation only. Preserve selected weights, raw predictions, data hashes and metrics under `poc/contextual_risk/artifacts/`. The shipped safetensors contains only the trainable final block, pooler and classifier parameters; it must be loaded over the pinned local base revision. Never overwrite the cached original injection detector. The pilot evaluation compares identical preconstructed action/context records and is separate from live end-to-end gateway and formal E1–E6 experiments.
 
