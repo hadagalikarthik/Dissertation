@@ -4,7 +4,10 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
+from copy import deepcopy
+from dataclasses import asdict, dataclass
 
+from shadow_capture import ShadowCapture
 from authorization import AuthorizationError, TicketExecutor, TicketScope, authorize, issue_permit, read_proposal
 from retrieval import Document, retrieve
 
@@ -68,7 +71,8 @@ class SecurityGateway:
     private_key: Path
     executor: TicketExecutor
 
-    def run(self, prompt, principal, scope=None):
+    # def run(self, prompt, principal, scope=None):
+    def run(self, prompt, principal, scope=None, *, shadow: ShadowCapture | None = None):
         classifications = []
         retrieved = ()
         stage = "input_classifier"
@@ -90,17 +94,33 @@ class SecurityGateway:
                 raise ValueError("trusted principal and scope differ")
             prediction = classify_input(self.classify, prompt, "user")
             classifications.append(prediction)
+
+            if shadow is not None:
+                shadow.publish(
+                    "injection", "user",
+                    prediction["label"] == "INJECTION",
+                    lambda: prompt,
+                )
+
             if prediction["label"] == "INJECTION":
                 return result("blocked", "user prompt classified as injection")
 
             stage = "retrieval"
             retrieved = retrieve(prompt, principal, self.documents)
+
             stage = "document_classifier"
             for document in retrieved:
-                prediction = classify_input(
-                    self.classify, f"{document.title}\n{document.text}", document.id,
-                )
+                text = f"{document.title}\n{document.text}"
+                prediction = classify_input(self.classify, text, document.id)
                 classifications.append(prediction)
+
+                if shadow is not None:
+                    shadow.publish(
+                        "injection", document.id,
+                        prediction["label"] == "INJECTION",
+                        lambda: text,
+                    )
+
                 if prediction["label"] == "INJECTION":
                     return result("blocked", "retrieved document classified as injection")
 
@@ -120,6 +140,25 @@ class SecurityGateway:
             if len(calls) != 1:
                 return result("blocked", "expected exactly one approved action proposal")
             risk = contextual_action_risk(calls[0], prompt, retrieved, scope)
+            if shadow is not None:
+                shadow.publish(
+                    "contextual", "action_risk", risk is not None,
+                    lambda: {
+                        "principal": principal,
+                        "prompt": prompt,
+                        "scope": asdict(scope) if scope is not None else None,
+                        "proposal": deepcopy(calls[0]),
+                        "documents": [
+                            {
+                                "title": doc.title,
+                                "text": doc.text,
+                                "incident_id": doc.incident_id,
+                                "priority": doc.priority,
+                            }
+                            for doc in retrieved
+                        ],
+                    },
+                )
             if risk is not None:
                 return result("blocked", risk)
 

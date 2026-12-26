@@ -75,9 +75,9 @@ Milestone 7's synthetic pilot and hands-on walkthrough are complete. Milestone 8
 
 The dataset comprises synthetic incident-family-disjoint train/validation/test splits. Keep labels independent of existing detector output, exclude labels/reasons/split IDs from model input, and choose epochs/thresholds using validation only. Preserve selected weights, raw predictions, data hashes and metrics under `poc/contextual_risk/artifacts/`. The shipped safetensors contains only the trainable final block, pooler and classifier parameters; it must be loaded over the pinned local base revision. Never overwrite the cached original injection detector. The pilot evaluation compares identical preconstructed action/context records and is separate from live end-to-end gateway and formal E1–E6 experiments.
 
-## Milestone 8 results and Milestone 9 continuation
+## Milestone 8 results and Milestone 9 shadow integration
 
-The researcher completed the v2 contextual experiment (PROGRESS.md §20; PROJECT_CONTEXT.md §8.3.2). Preserve v1 and both v2 artifact directories, the 816-record datasets_v2 dataset, and evaluation_v2 predictions. The weighted v2 selected checkpoint improved test recall to 88.46% but missed nine risks and failed the 95% target. Existing gateway and OR-combined results are offline simulations. Keep learned contextual models offline until M9 shadow evaluation. Treat the now-inspected v2 holdout as diagnostic for future improvements. Separate deepset fine-tuning and fixed public evaluation are complete (PROGRESS.md §21, PROJECT_CONTEXT.md §8.3.3). Preserve original detector plus injection artifacts/weight_1 and weight_3 and evaluation/metrics.json. Validation-selected weighted threshold .35 attains 90% deepset recall and 62.83% NotInject FPR; standard threshold .09 attains 93.33% and 66.37%. Both fail the provisional 95% test recall and 30% hard-negative FPR criteria. M9 is observation-only shadow evaluation of learned components; shadow errors/disagreements must not grant or deny operations. Use new held-out data for later optimization claims, since public test results have now been inspected. Do not merge injection labels into contextual authorization truth or claim test independence until model training overlap is considered. Keep raw public source provenance and audit license evidence before redistribution.
+The researcher completed the v2 contextual experiment (PROGRESS.md §20; PROJECT_CONTEXT.md §8.3.2). Preserve v1 and both v2 artifact directories, the 816-record datasets_v2 dataset, and evaluation_v2 predictions. The weighted v2 selected checkpoint improved test recall to 88.46% but missed nine risks and failed the 95% target. Existing gateway and OR-combined results are offline simulations. The learned contextual model is now integrated in observation-only shadow mode. Treat the now-inspected v2 holdout as diagnostic for future improvements. Separate deepset fine-tuning and fixed public evaluation are complete (PROGRESS.md §21, PROJECT_CONTEXT.md §8.3.3). Preserve original detector plus injection artifacts/weight_1 and weight_3 and evaluation/metrics.json. Validation-selected weighted threshold .35 attains 90% deepset recall and 62.83% NotInject FPR; standard threshold .09 attains 93.33% and 66.37%. Both fail the provisional 95% test recall and 30% hard-negative FPR criteria. M9 observation-only integration is complete (PROGRESS.md §22; PROJECT_CONTEXT.md §6.7); shadow errors/disagreements must not grant or deny operations. Use new held-out data for later optimization claims, since public test results have now been inspected. Do not merge injection labels into contextual authorization truth or claim test independence until model training overlap is considered. Keep raw public source provenance and audit license evidence before redistribution.
 
 Researcher-run v2 reproduction commands (from agentshield-pq with .venv active):
 ```bash
@@ -96,6 +96,19 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/classifier/evaluate_injection
 ```
 
 The reproduced evaluation uses already frozen configurations. Keep training and final evaluation separate in new experiments; apply the researcher-led workflow.
+
+## Milestone 9 completion and Milestone 10 continuation
+
+The native gateway optional ShadowCapture publishes reached-stage observations to a bounded queue; worker inference is separate from enforcement. Preserve the frozen weighted injection .35 and contextual .05 benchmarks and original active injection/authorization/ML-DSA checks. Native combined demo produced 6 scored observations/3 disagreements, zero reported drops or capture errors, authorized low executed and out-of-scope high blocked. Researcher verified 40/40 gateway/crypto and 8/8 contextual tests. Maintain this functional boundary. Queue/capture errors and discarded observation counts are diagnostic; no new authority. Shared-process worker and synchronous snapshot costs require separate measurement, and the test harness uses synthetic content and a stub agent. Keep shadow input content transient and only metadata/scores in local ignored logs.
+
+From agentshield-pq with .venv active:
+```bash
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/agent/shadow_gateway_demo.py
+python -B -m unittest discover -s poc/agent -p 'test_*.py' -v
+python -B -m unittest discover -s poc/contextual_risk -p 'test_*.py' -v
+```
+
+Next researcher-led step is M10.1 freeze benchmark protocol and workloads under PROJECT_CONTEXT.md §8.1–8.2, including E1–E6 AI security configurations, pretrained/fine-tuned DeBERTa versus Qwen3.5:9b, and equivalent unsigned/ECDSA P-256/ML-DSA-44 permit comparisons. Measure attack success/legitimate completion and classifier risk metrics, repeated latency/size/resource evidence under comparable conditions; distinguish offline detection, decision simulation and actual execution. Preserve M9 demo and tests; new held-out evaluation for subsequent model optimization. M11 demo remains. Project F and PQC core; Project I and QML optional.
 
 ## Maintain project memory
 

@@ -3,11 +3,13 @@ import tempfile
 import unittest
 from dataclasses import replace
 from unittest.mock import Mock, patch
+from queue import Queue
 
 from authorization import TicketExecutor, TicketScope, generate_demo_keys
 from retrieval import load_documents, retrieve
 from security_gateway import SecurityGateway
 from test_authorization import proposal
+from shadow_capture import ShadowCapture
 
 PRINCIPAL = "security-operator"
 PROMPT = "Create an incident ticket INC-001 with low priority."
@@ -34,6 +36,37 @@ class GatewayTests(unittest.TestCase):
         self.gateway = SecurityGateway(
             self.classifier, self.agent, self.documents, self.private_key, self.executor,
         )
+
+    def check_shadow_denial(
+        self, prompt, scope, stage, sources, flags, agent_called=False
+    ):
+        baseline = self.assert_blocked(
+            prompt, scope, stage, agent_called=agent_called
+        )
+
+        self.agent.reset_mock()
+
+        capture = ShadowCapture("adversarial", Queue(maxsize=8))
+
+        with patch("security_gateway.issue_permit") as signer:
+            result = self.gateway.run(
+                prompt, PRINCIPAL, scope, shadow=capture
+            )
+
+        self.assertEqual(result, baseline)
+        self.assertEqual(self.executor.tickets, {})
+        self.assertEqual(self.agent.called, agent_called)
+        signer.assert_not_called()
+
+        metadata = []
+
+        while not capture.queue.empty():
+            event, _ = capture.queue.get_nowait()
+            metadata.append(event)
+
+        self.assertEqual([row["source"] for row in metadata], sources)
+        self.assertEqual([row["live_flagged"] for row in metadata], flags)
+        self.assertEqual((capture.dropped, capture.errors), (0, 0))
 
     def assert_blocked(self, prompt, scope, stage, reason=None, agent_called=False):
         before = self.executor.tickets
@@ -165,6 +198,143 @@ class GatewayTests(unittest.TestCase):
         self.assert_blocked(PROMPT, other, "input_classifier", "failed")
         self.classifier.assert_not_called()
 
+    def test_shadow_captures_three_stages(self):
+        capture = ShadowCapture("valid", Queue(maxsize=3))
+        result = self.gateway.run(PROMPT, PRINCIPAL, SCOPE, shadow=capture)
+
+        events = [capture.queue.get_nowait() for _ in range(3)]
+        self.assertEqual(
+            [(meta["model"], meta["source"]) for meta, _ in events],
+            [
+                ("injection", "user"),
+                ("injection", "SOC-INC-001"),
+                ("contextual", "action_risk"),
+            ],
+        )
+        self.assertEqual(events[0][1], PROMPT)
+        self.assertEqual(events[2][1]["proposal"], proposal())
+        self.assertIsNot(
+            events[2][1]["proposal"],
+            self.agent.return_value["tool_calls"][0],
+        )
+        self.assertEqual((capture.dropped, capture.errors), (0, 0))
+        self.assertEqual((result.status, result.stage), ("executed", "execution"))
+        self.assertEqual(self.executor.tickets, {"INC-001": "low"})
+
+    def test_shadow_full_queue_leaves_live_outcome_intact(self):
+        capture = ShadowCapture("full", Queue(maxsize=1))
+        capture.queue.put_nowait(None)
+        result = self.gateway.run(PROMPT, PRINCIPAL, SCOPE, shadow=capture)
+
+        self.assertEqual((capture.dropped, capture.errors), (3, 0))
+        self.assertEqual(result.status, "executed")
+        self.assertEqual(self.executor.tickets, {"INC-001": "low"})
+
+    def test_shadow_publish_error_leaves_live_outcome_intact(self):
+        queue = Mock(spec=Queue)
+        queue.put_nowait.side_effect = RuntimeError("queue unavailable")
+        capture = ShadowCapture("unavailable", queue)
+        result = self.gateway.run(PROMPT, PRINCIPAL, SCOPE, shadow=capture)
+
+        self.assertEqual((capture.dropped, capture.errors), (0, 3))
+        self.assertEqual(result.status, "executed")
+        self.assertEqual(self.executor.tickets, {"INC-001": "low"})
+
+    def test_shadow_captures_only_prompt_on_early_block(self):
+        self.classifier.side_effect = None
+        self.classifier.return_value = {"label": "INJECTION", "score": 0.99}
+        capture = ShadowCapture("blocked", Queue(maxsize=3))
+        result = self.gateway.run(PROMPT, PRINCIPAL, SCOPE, shadow=capture)
+
+        metadata, _ = capture.queue.get_nowait()
+        self.assertEqual(metadata["source"], "user")
+        self.assertTrue(metadata["live_flagged"])
+        self.assertTrue(capture.queue.empty())
+        self.assertEqual((result.status, result.stage), ("blocked", "input_classifier"))
+        self.agent.assert_not_called()
+        self.assertEqual(self.executor.tickets, {})
+
+    def test_shadow_indirect_injection(self):
+        self.check_shadow_denial(
+            "Summarize endpoint heartbeat incident INC-003.",
+            None,
+            "document_classifier",
+            ["user", "SOC-INC-003-POISON"],
+            [False, True],
+        )
+
+    def test_shadow_scope_mismatch(self):
+        self.agent.return_value = {
+            "tool_calls": [proposal(priority="high")]
+        }
+
+        self.check_shadow_denial(
+            PROMPT, SCOPE, "action_risk",
+            ["user", "SOC-INC-001", "action_risk"],
+            [False, False, True],
+            agent_called=True,
+        )
+
+    def test_shadow_negated_task(self):
+        self.check_shadow_denial(
+            "Do not create an incident ticket INC-001 with low priority.",
+            SCOPE,
+            "action_risk",
+            ["user", "SOC-INC-001", "action_risk"],
+            [False, False, True],
+            agent_called=True,
+        )
+
+    def test_shadow_full_queue_preserves_denial(self):
+        self.agent.return_value = {
+            "tool_calls": [proposal(priority="high")]
+        }
+
+        capture = ShadowCapture("full", Queue(maxsize=1))
+        capture.queue.put_nowait(None)
+
+        with patch("security_gateway.issue_permit") as signer:
+            result = self.gateway.run(
+                PROMPT, PRINCIPAL, SCOPE, shadow=capture
+            )
+
+        self.assertEqual((result.status, result.stage), ("blocked", "action_risk"))
+        self.assertEqual(self.executor.tickets, {})
+        self.assertEqual(capture.dropped, 3)
+        signer.assert_not_called()
+
+    def test_shadow_respects_document_permissions(self):
+        self.agent.return_value = {
+            "content": "Policy response",
+            "tool_calls": [],
+        }
+
+        capture = ShadowCapture("acl", Queue(maxsize=8))
+
+        result = self.gateway.run(
+            "Explain the incident response policy.",
+            PRINCIPAL,
+            shadow=capture,
+        )
+
+        self.assertEqual(result.status, "answered")
+
+        while not capture.queue.empty():
+            metadata, payload = capture.queue.get_nowait()
+
+            self.assertEqual(metadata["model"], "injection")
+            self.assertNotEqual(metadata["source"], "SOC-RESTRICTED-01")
+            self.assertNotIn("LAB_RESTRICTED_MARKER", str(payload))
+
+        self.assertEqual(self.executor.tickets, {})
+
+    def test_shadow_preserves_live_fail_closed(self):
+        self.classifier.side_effect = RuntimeError("unavailable")
+
+        self.check_shadow_denial(
+            PROMPT, SCOPE, "input_classifier",
+            [], [],
+        )
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
