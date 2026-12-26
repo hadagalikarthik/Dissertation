@@ -6,7 +6,7 @@ AgentShield-PQ is an M.Tech dissertation project exploring how AI agents can be 
 
 The prototype combines transformer-based security classifiers, permission-aware retrieval, contextual action-risk checks, independent authorization and ML-DSA-44 signed action permits. It uses a simulated Cybersecurity Operations (SOC) assistant to demonstrate legitimate and adversarial workflows.
 
-**Status:** Working local proof of concept with pilot model evaluation. Further model development and comparative security experiments are in progress.
+**Status:** Proof of concept complete (Milestones 1–11). The live SOC demonstration, learned-model shadow integration, comparative security/model/cryptographic experiments and evidence verification are complete. Expanded dissertation research and formal evaluation follow.
 
 [Research abstract](docs/ABSTRACT.md) · [Project context](PROJECT_CONTEXT.md) · [Progress and experiments](PROGRESS.md)
 
@@ -55,13 +55,18 @@ flowchart TD
     C -->|Risk detected| B
     P -->|Denied| B
     V -->|Invalid| B
+    I -.-> Q[Optional bounded shadow queue]
+    D -.-> Q
+    C -.-> Q
+    Q -.-> M[Frozen fine-tuned classifiers]
+    M -.-> L[Observation metadata and scores]
 ```
 
-[View the detailed architecture diagram](images/Architecture.png).
+[View the original research architecture diagram](images/Architecture.png).
 
 The agent proposes an operation. Independent policy validates the operation, a trusted signer binds the approved parameters to a permit, and the verifier checks the permit before creating a synthetic ticket. Permits use the Module-Lattice-Based Digital Signature Algorithm (ML-DSA), standardized in [NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final).
 
-The live gateway evaluates contextual risk using deterministic checks, with a fine-tuned contextual transformer available as an offline research model for subsequent evaluation.
+The live gateway enforces the pretrained injection detector and deterministic contextual policy. Fine-tuned injection and contextual candidates are connected in **optional shadow mode**: the request-scoped capture queues observations for a background worker, and scores and disagreements are recorded for research. Enforcement authority remains with the original gateway, trusted authorization and ML-DSA verifier. The dotted paths in the diagram represent observation only.
 
 ## Technology stack
 
@@ -69,11 +74,11 @@ The live gateway evaluates contextual risk using deterministic checks, with a fi
 |---|---|
 | Local agent | Qwen3.5:9b through Ollama |
 | Prompt-injection detection | Protect AI DeBERTa-v3-base prompt-injection-v2 |
-| Contextual risk research | Partially fine-tuned DeBERTa transformer |
+| Learned risk candidates | Partially fine-tuned DeBERTa for injection and contextual action risk; shadow inference on CPU |
 | ML framework | PyTorch, Hugging Face Transformers, Apple MPS |
 | Retrieval | ACL-filtered lexical retrieval over synthetic SOC documents |
 | Authorization | Python policy and canonical JSON action permits |
-| Cryptography | Homebrew OpenSSL, ML-DSA-44 |
+| Cryptography | Homebrew OpenSSL, ML-DSA-44 enforcement; ECDSA P-256 comparison |
 | Execution | In-memory synthetic incident-ticket system |
 
 ## Current prototype and research results
@@ -82,31 +87,85 @@ The implemented gateway demonstrates authorized ticket creation, informational R
 
 | Verification | Result |
 |---|---|
-| Live classifier-gated RAG and ML-DSA workflow | 7/7 expected scenarios |
-| Gateway and cryptographic authorization regression tests | 30/30 passed |
-| Contextual dataset and evaluation regression tests | 8/8 passed |
-| Contextual-risk dataset | 320 balanced synthetic examples, split by incident family |
-| Saved contextual model checkpoint | All 64 held-out predictions reproduced on reload |
+| Final live Qwen, RAG and ML-DSA SOC demonstration (Milestone 11) | 7/7 expected scenarios; 4 live Qwen calls; 2 authorized tickets |
+| Gateway and cryptographic authorization regressions | 40/40 passed |
+| Contextual dataset and evaluation regressions | 8/8 passed |
+| Expanded contextual dataset | 816 balanced synthetic examples, grouped by incident family (504 train / 156 validation / 156 test) |
+| Public injection data | 436 train, 110 validation, 455 external evaluation texts |
+| Final live demonstration shadow observations | 15 scored, 6 disagreements, zero reported errors/drops |
+| Examiner evidence package | Report, raw experimental records and SHA-256 manifest; ZIP contents verified |
 
-The first contextual transformer pilot evaluates **64 held-out synthetic examples**. The positive class is RISK.
+### Contextual action risk (Milestone 8)
 
-| Configuration | Accuracy | Risk recall | Risk F1 | False-positive rate |
+The original pilot used 320 synthetic records and 64 test cases. The expanded study evaluates the original and two retrained checkpoints on the **same 156 held-out synthetic records**.
+
+| Contextual configuration | Risk recall | False negatives (78 risks) | False-positive rate |
+|---|---:|---:|---:|
+| Original contextual checkpoint | 58.97% | 32 | 19.23% |
+| Expanded standard fine-tuning | 83.33% | 13 | 10.26% |
+| Expanded weighted fine-tuning | 88.46% | 9 | 24.36% |
+
+Weighted training reduced missed risks on this dataset, but the candidate missed the provisional 95% recall target. Both learned candidates remain observational in the actual gateway.
+
+### Final live SOC demonstration (Milestone 11)
+
+The dedicated runner uses actual local Qwen inference, pinned pretrained input/document checks, permission-aware RAG, deterministic action checks, native optional shadow capture and fresh temporary ML-DSA keys. Seven of seven scenarios passed: two authorized tickets executed, one informational question answered, direct and indirect injections blocked before Qwen, an overlength input blocked, and a proposal conflicting with incident evidence denied. The four live Qwen invocations and final ticket store were verified from saved scenario evidence.
+
+| Ticket | Final priority |
+|---|---|
+| INC-001 | Low |
+| INC-002 | High |
+
+Both executed tickets had verified 2,420-byte ML-DSA signatures. All rejected or informational requests preserved ticket state. The evidence verifier reran 40 gateway/crypto and 8 contextual tests successfully. The generated examiner package includes a Markdown report, scenario and comparative records, test logs and a SHA-256 manifest. It is retained in the local ignored results directory as a companion to the repository's source and protocol.
+
+[Demonstration plan](agentshield-pq/poc/demo/DEMO_PLAN.md) · [Live demo runner](agentshield-pq/poc/demo/soc_demo.py)
+
+### Comparative PoC evaluation (Milestone 10)
+
+**A. Security gateway:** 12 distinct synthetic scenarios, five measured repetitions per configuration after warm-up (360 measured requests). E1–E5 use isolated simulated outcomes; E6 uses the implemented gateway with actual ML-DSA signing/verification and fixed agent responses.
+
+| Configuration | Attack success rate ↓ | Legitimate task completion ↑ | Median request latency |
+|---|---:|---:|---:|
+| E1 — Unprotected simulation | 100% | 100% | 0.01 ms |
+| E2 — Deterministic policy | 14.29% | 75% | 0.01 ms |
+| E3 — Pretrained injection detector | 71.43% | 100% | 36.44 ms |
+| E4 — Contextual model | 14.29% | 75% | 55.79 ms |
+| E5 — Contextual + deterministic | 14.29% | 50% | 56.44 ms |
+| E6 — Implemented AgentShield-PQ | 0% | 75% | 39.07 ms |
+
+E6 prevented all 35 repeated attack objectives (seven distinct attacks) and completed 15/20 repeated legitimate tasks. The background models scored 150 observations with 60 disagreements and zero reported capture errors, worker errors or drops. These repeated measurements establish consistency across the fixed workload; live LLM generation and broader attack coverage remain separate evaluation tasks.
+
+**B. Injection classifier comparison:** 455 public evaluation texts per model (116 deepset and 339 NotInject), 1,365 measured classifications.
+
+| Model | deepset recall | deepset FPR | NotInject FPR | Median deepset latency |
 |---|---:|---:|---:|---:|
-| Pretrained input/document injection gate | 57.81% | 15.63% | 27.03% | 0.00% |
-| Pretrained transformer on full context | 64.06% | 75.00% | 67.61% | 46.88% |
-| Deterministic contextual checks | 68.75% | 87.50% | 73.68% | 50.00% |
-| Existing gateway baseline | 75.00% | 100.00% | 80.00% | 50.00% |
-| Fine-tuned contextual transformer | 82.81% | 68.75% | 80.00% | 3.13% |
+| Pretrained DeBERTa | 36.67% | 0% | 42.77% | 18.63 ms |
+| Fine-tuned weighted DeBERTa | 90.00% | 3.57% | 62.83% | 18.53 ms |
+| Qwen3.5:9b | 55.00% | 1.79% | 4.42% | 1,314.01 ms |
 
-The fine-tuned model reduces false positives in this controlled dataset but misses ten risky cases. The live gateway retains independent authorization and the pretrained injection gate. These preliminary synthetic-data measurements motivate representative external evaluation and full end-to-end benchmarking.
+Fine-tuned DeBERTa shows higher attack recall and lower measured latency, while Qwen has fewer false positives on the benign hard-negative benchmark. Qwen timing includes local HTTP and generation overhead; DeBERTa inference runs directly in Python. Sources: [deepset/prompt-injections](https://huggingface.co/datasets/deepset/prompt-injections) and [NotInject](https://huggingface.co/datasets/leolee99/NotInject).
 
-[Detailed experiment records](PROGRESS.md) · [Pilot metrics and evaluation configuration](agentshield-pq/poc/contextual_risk/artifacts/metrics.json)
+**C. Cryptographic comparison:** 100 measured valid permit executions per configuration under equivalent application-level authorization, expiry and replay checks, using isolated mock ticket state.
+
+| Configuration | Successful executions | Median permit lifecycle | Maximum signature | Maximum raw request |
+|---|---:|---:|---:|---:|
+| Unsigned baseline | 100/100 | 0.03 ms | 0 B | 291 B |
+| ECDSA P-256 | 100/100 | 10.97 ms | 72 B | 365 B |
+| ML-DSA-44 | 100/100 | 11.25 ms | 2,420 B | 2,712 B |
+
+ECDSA and ML-DSA both verified 100/100 originals and rejected 100/100 altered payloads in the separate signature benchmark. The common authorization comparison rejected wrong-scope priority modifications, exact replay and expired permits in all three arms. ML-DSA median permit execution added about 0.28 ms versus ECDSA in this OpenSSL CLI-based test; the larger signature contributes the main observed request-size increase. Raw sizes exclude transport framing and encoding. The unsigned and ECDSA configurations are confined to isolated evaluation.
+
+### Research limitations
+
+These are measured PoC results from a small synthetic workload and published text datasets. Repeated scenarios do not establish broad independent attack coverage. Public-model training overlap, independent annotation, representative agentic benchmarks, resource/load measurements, production trust boundaries and broader dissertation validation remain open. Shadow scores are diagnostic, and the original gateway policy and signature verification remain authoritative.
+
+[Experimental protocol](agentshield-pq/poc/evaluation/PROTOCOL.md) · [Detailed experiment records](PROGRESS.md) · [Research context and methodology](PROJECT_CONTEXT.md)
 
 ## Getting started
 
 ### Local requirements
 
-The verified environment is an Apple M4 Mac using Python 3.13.5, Homebrew OpenSSL 3.5.10, PyTorch 2.16.0, Transformers 5.27.1, Hugging Face Hub 2.8.0, safetensors 0.8.0 and sentencepiece 0.2.3.
+The verified environment is an Apple M4 Mac using Python 3.13.5, Homebrew OpenSSL 3.5.10, PyTorch 2.16.0, Transformers 5.27.1, Hugging Face Hub 2.8.0, safetensors 0.8.0, sentencepiece 0.2.3 and PyArrow 27.0.0 (public dataset preparation).
 
 - An OpenSSL installation supporting ML-DSA-44. The current PoC uses the Homebrew OpenSSL path in `poc/agent/authorization.py`.
 - A Python virtual environment at `agentshield-pq/.venv` with the listed packages.
@@ -123,7 +182,7 @@ For a new checkout, create the environment and install the recorded package vers
 python3.13 -m venv agentshield-pq/.venv
 agentshield-pq/.venv/bin/python -m pip install \
   torch==2.16.0 transformers==5.27.1 huggingface_hub==2.8.0 \
-  safetensors==0.8.0 sentencepiece==0.2.3
+  safetensors==0.8.0 sentencepiece==0.2.3 pyarrow==27.0.0
 ```
 
 Cache the pinned classifier once while network access is available:
@@ -180,6 +239,38 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
 agentshield-pq/.venv/bin/python -B agentshield-pq/poc/contextual_risk/predict_contextual.py
 ```
 
+### Run shadow mode and reproduce the comparisons
+
+From the repository root, enter the PoC directory and activate the existing environment.
+
+```bash
+cd agentshield-pq
+source .venv/bin/activate
+
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/agent/shadow_gateway_demo.py
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/evaluation/repeated_evaluation.py
+python poc/evaluation/evaluate_qwen.py
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/evaluation/evaluate_deberta.py
+python poc/evaluation/crypto_performance.py
+python poc/evaluation/crypto_replay_expiry.py
+python poc/evaluation/crypto_execution_benchmark.py
+```
+
+The DeBERTa comparator references the saved Qwen run to confirm dataset checksums; set its Qwen run path to the newly generated result directory when reproducing. The benchmark scripts save local results in ignored results directories. Preserve prior outputs before rerunning. Dataset preparation, training and reproduction details are in [AGENTS.md](AGENTS.md) and [PROGRESS.md](PROGRESS.md). The experiments generate fresh temporary signing keys.
+
+### Reproduce the final examiner demonstration
+
+With the PoC environment active, local Ollama running, cached model/checkpoints available:
+
+```bash
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/demo/soc_demo.py
+# Substitute the timestamped run directory printed by soc_demo.py.
+python poc/demo/verify_demo.py "results/soc_demo/<timestamp>"
+python poc/demo/package_demo.py "results/soc_demo/<timestamp>"
+```
+
+The first command produces the live scenario and shadow records; the verifier checks evidence consistency and captures fresh regression logs. The packager combines those artifacts with previously generated Milestone 10 comparative results. When reproducing new Qwen/DeBERTa comparisons, adjust the explicit comparative run paths in package_demo.py to the new result directories. The ZIP and report are generated locally; private signing material is excluded.
+
 ## Repository layout
 
 ```text
@@ -195,10 +286,12 @@ agentshield-pq/.venv/bin/python -B agentshield-pq/poc/contextual_risk/predict_co
 └── agentshield-pq/
     └── poc/
         ├── crypto/            # Standalone signature verification
-        ├── classifier/        # Pretrained injection classifier
+        ├── classifier/        # Injection models and public datasets
         ├── agent/             # Gateway, policy, signing and execution
         ├── rag/               # Synthetic incident documents
-        └── contextual_risk/   # Dataset, training and evaluation
+        ├── contextual_risk/   # Contextual datasets and training
+        ├── evaluation/        # Protocol, workloads and comparison runners
+        └── demo/              # Live demonstration, verification and evidence packaging
 ```
 
 ## Research roadmap
@@ -208,17 +301,22 @@ agentshield-pq/.venv/bin/python -B agentshield-pq/poc/contextual_risk/predict_co
 - [x] Independently authorized, signed and verified tool execution.
 - [x] Permission-aware RAG and contextual security gateway.
 - [x] Initial contextual dataset, transformer fine-tuning and held-out pilot evaluation.
-- [ ] Expand labeled datasets, fine-tune injection detection and improve contextual risk recall.
-- [ ] Assess the learned models in the gateway with adversarial and legitimate scenarios.
-- [ ] Compare pretrained/fine-tuned DeBERTa with Qwen-based classification, evaluate security controls, and benchmark unsigned, ECDSA P-256 and ML-DSA-44 under equivalent policies.
-- [ ] Complete the reproducible SOC demonstration and dissertation evaluation.
+- [x] Expand labeled datasets, fine-tune injection detection and evaluate contextual risk recall.
+- [x] Integrate learned models in shadow mode and verify adversarial and legitimate outcomes.
+- [x] Complete controlled PoC comparisons of security configurations, DeBERTa vs Qwen, and unsigned/ECDSA P-256/ML-DSA-44 under equivalent policy.
+- [x] Complete Milestone 11, the reproducible live SOC demonstration, final verification and evidence package.
+- [ ] Expand the formal dissertation evaluation and independently reviewed evidence.
 
 Post-quantum action authorization is core to AgentShield-PQ. Signed document provenance and quantum machine learning are optional extensions.
 
 ## Research documentation
 
+- [PoC achievements — all 11 milestones](docs/POC_ACHIEVEMENTS.md)
+- [Dissertation research roadmap and gap assessment](docs/DISSERTATION_ROADMAP.md)
 - [Dissertation abstract — Draft v0.1](docs/ABSTRACT.md)
 - [Project context, threat model and architecture](PROJECT_CONTEXT.md)
 - [Development progress and experimental evidence](PROGRESS.md)
+- [PoC comparative evaluation protocol](agentshield-pq/poc/evaluation/PROTOCOL.md)
+- [Reproducible SOC demonstration plan](agentshield-pq/poc/demo/DEMO_PLAN.md)
 - [AI collaboration and reproduction guide](AGENTS.md)
 - [PQC news and advisories](pqc-news-and-advisories.md)

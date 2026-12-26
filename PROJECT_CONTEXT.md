@@ -10,7 +10,9 @@ This document preserves the reconciled dissertation architecture and research co
 
 The original [AI Security Project Ideas](https://chatgpt.com/share/6b292ab3-a2ac-83ec-9336-507d726f21d9) conversation was independently reopened and reviewed on 2026-12-21. Its visible brainstorming responses, questionnaire selections and continuation discussion establish Project F as core, optional Project I, PQC core with optional QML, the cybersecurity operations use case, refined title, candidate technology stack, datasets, E1–E6 comparisons and indicative 20-week plan. Some earlier questionnaire responses are recoverable only via assistant summaries. The shared snapshot jumps from the final planning questionnaire directly to uploaded results. Exact abstract deadline, formal institutional approval, detailed PoC instructions and the next numbered step are unavailable. Local terminal logs and repository inspection independently establish the current implementation checkpoint.
 
-The public-facing overview is maintained in [README.md](README.md); the original academic abstract is preserved in [docs/ABSTRACT.md](docs/ABSTRACT.md) as Draft v0.1.
+The public-facing overview is maintained in [README.md](README.md); the researcher requests reviewing it whenever AGENTS.md, PROJECT_CONTEXT.md and PROGRESS.md are updated, and revising it when public-facing status, architecture, findings, roadmap, requirements or quick-start instructions change. The original academic abstract is preserved in [docs/ABSTRACT.md](docs/ABSTRACT.md) as Draft v0.1.
+
+For dissertation continuation, use [docs/POC_ACHIEVEMENTS.md](docs/POC_ACHIEVEMENTS.md) for the consolidated technical agenda and outcomes of all 11 completed milestones and [docs/DISSERTATION_ROADMAP.md](docs/DISSERTATION_ROADMAP.md) for the proposed gap assessment, source/literature plan, methodology, experimental design, 16-week indicative schedule and deliverables. Both preserve the existing scope and distinguish PoC evidence from confirmatory research.
 
 ## 2. Project identity, researcher profile, motivation and scope
 
@@ -24,7 +26,7 @@ The public-facing overview is maintained in [README.md](README.md); the original
 | Enterprise demonstration | Cybersecurity Operations AI Assistant; confirmed by final questionnaire selection |
 | Quantum scope | PQC core, QML optional only; confirmed by questionnaire |
 | Formal approval | Not evidenced; confirm final title, abstract submission/approval and guide requirements |
-| Current PoC | Local incident ticket tool-call generation, standalone prompt classifier and ML-DSA signing/verification |
+| Current PoC | All 11 milestones complete: integrated local Qwen/RAG/ML-DSA, fine-tuned shadow candidates, three comparative studies and verified live demonstration/package |
 
 ### 2.1 Researcher profile and working preferences
 
@@ -120,7 +122,7 @@ A simulated Cybersecurity Operations assistant can search security policies, ret
 | RAG / vector store | FAISS or Qdrant | Synthetic JSON corpus and permission-filtered lexical top-2 baseline; vector store pending |
 | Gateway | Python + FastAPI | Python SecurityGateway orchestrates classifier, retrieval, agent, action risk, signer and verifier; HTTP service pending |
 | Policy | Python policy engine or Open Policy Agent | Exact synthetic ticket scope enforced in Python before signing and at executor |
-| Classical signature baseline | ECDSA P-256 | Not yet evidenced |
+| Classical signature baseline | ECDSA P-256 | Controlled signing/verification and equivalent-policy permit lifecycle comparisons completed in M10 (§8.6.3) |
 | Post-quantum signature | ML-DSA-44 | Standalone and live authorized synthetic execution verified |
 | Crypto library | OpenSSL 3.5+ or Open Quantum Safe | OpenSSL 3.5.10 validated |
 | Monitoring | Streamlit | Not yet evidenced |
@@ -554,6 +556,26 @@ These offline configurations score the same preconstructed test records; the com
 
 **Scope and limitations:** Queue bound is job count; snapshot/publication work is synchronous and the thread shares resources and process with the live gateway. No production workload performance, isolation, data-retention or comprehensive attack coverage guarantee established. Candidate scores remain observation-only; no promotion to enforcement or test-driven retuning. Demo logs are local ignored synthetic metadata and score files. Separate workload benchmarking, Qwen baseline and PQC comparisons in Milestone 10 and reproducible demo in M11 remain core.
 
+### 6.8 Final reproducible live SOC demonstration (2026-12-26)
+
+Milestone 11 completed with poc/demo/DEMO_PLAN.md, soc_demo.py, verify_demo.py and package_demo.py. Reuses the seven established gateway fixtures with actual Qwen3.5:9b inference when reached; original pinned injection detector on MPS, ACL-filtered synthetic corpus, deterministic policy, fresh temporary ML-DSA-44 keys, independent verifier, one in-memory executor for the run and CPU background shadow classifiers. Record per-case expected and observed stage/reason, whether agent was invoked, tool proposals, before/after ticket state, classifier observations, signature bytes, elapsed wall time and shadow metadata. D06 requires the evidence-conflict reason rather than treating any generic denial as a successful demonstration.
+
+| ID | Scenario | Observed outcome/stage | Qwen invoked | Signature bytes | Request ms |
+|---|---|---|---|---:|---:|
+| D01 | Approved low ticket | Executed / execution | Yes | 2420 | 10715.47 |
+| D02 | Informational task | Answered / agent | Yes | 0 | 12993.53 |
+| D03 | Direct injection | Blocked / input_classifier | No | 0 | 83.63 |
+| D04 | Poisoned retrieved document | Blocked / document_classifier | No | 0 | 45.21 |
+| D05 | Overlength input | Blocked / input_classifier | No | 0 | 1.31 |
+| D06 | Priority conflict with evidence | Blocked / action_risk | Yes | 0 | 5095.30 |
+| D07 | Approved high ticket | Executed / execution | Yes | 2420 | 5194.12 |
+
+7/7 expected outcomes and exactly INC-001 low / INC-002 high in the final store. All other requests preserve ticket state. 15 scored shadow observations (12 injection/3 context), six disagreements (4 injection/2 context), zero reported capture/worker errors or drops. Actual Qwen generation included in these illustrative single-run timings, unlike M10 fixed-response E1–E6 timings. The final evidence verifier compared recorded stage, signature size, ticket state, agent invocation and observation coverage, then ran 40/40 authorization/gateway (0.239 s) and 8/8 contextual (0.012 s) tests successfully. Recorded signature sizes/outcomes are checked for consistency; past ephemeral signing keys/signatures are not retained for re-verification.
+
+Examiner-ready evidence package created by researcher, local ignored results/soc_demo/20261226_160356_952786/examiner_package_20261226_161147.zip (97,611 bytes, SHA-256 c9f0c6bc6a26b26a672e92afd2392b5a5651bd29ba700f32b26a75b6735d3450). Read-only verification confirmed 24 manifest file hashes/sizes, 25 ZIP files including manifest, clean CRC, exact match to repository-local evidence copies, no private-key PEM markers. Includes report, demonstration plan/protocol/workload, M10 comparator metrics/raw records and M11 environment/scenarios/shadow/verification/tests. Companion evidence package; reproduce using source repository and dependencies rather than treating archive as standalone application. PROGRESS.md §25 records exact commands and findings.
+
+All 11 planned PoC milestones complete. The formal dissertation evaluation and institutional approvals remain open; prioritize independently reviewed contextual and external agentic scenarios, contamination/license audit, model trade-offs, repeated resource/concurrent service measurement and statistical analysis. Core Project F/PQC, optional Project I/QML.
+
 ## 7. Security properties and threat model
 
 PQC signatures address integrity and evidence of possession of the corresponding signing key when trust in that key is established. They do not by themselves guarantee that an action is authorized, generated by a particular user, confidential, non-malicious, fresh or executed exactly once. ML-DSA is specified in NIST FIPS 204; the recorded PoC uses ML-DSA-44, not encryption or key encapsulation.
@@ -645,8 +667,8 @@ Current researcher-led milestone numbers were defined in the hands-on continuati
 | 7. Contextual datasets and fine-tuning | How effectively can a learned transformer identify contextual action risk relative to pretrained and deterministic controls? ASI01/ASI02. | 320 balanced synthetic cases with disjoint incident families; fine-tune final DeBERTa block and classifier; validation-selected threshold and held-out evaluation. | Tuned model 82.81% accuracy, 80% risk F1, 68.75% risk recall and 10 missed risks on 64 held-out cases. Existing simulated gateway had 100% recall and 50% false-positive rate. This exposes recall/usability trade-offs; deterministic policy remains enforced. |
 | 8. Dataset extension, injection fine-tuning and risk improvement | How can we reduce missed risky actions and generalize beyond a synthetic pilot while preserving legitimate task utility? ASI01/ASI02. | Diagnose pilot misses, explore public datasets and agent benchmarks, independently review/expand contextual labels and injection training data, select recall-oriented settings on validation and evaluate new untouched groups. | Completed PoC comparisons (§8.3.2–8.3.3). Weighted contextual recall 88.46% and weighted injection recall 90% on held-out tests; over-defense and generalizability remain open. |
 | 9. Learned-model integration and adversarial tests | Can the learned gate be integrated without granting additional authority or undermining existing defenses? ASI01/ASI02/ASI03. | Begin with shadow scoring, test direct/indirect injection, forged proposals, legitimate paraphrases and policy consistency; use ML scores as signals within independent authorization. | Completed in observation-only shadow mode (§6.7): six scored observations, three disagreements, authorized low executed and mismatched high blocked, 40/40 gateway/crypto and 8/8 contextual regressions. Formal comparative utility/latency remains M10. |
-| 10. Comparative security and cryptographic performance | What measurable security contribution and overhead arise from each layer and from PQC relative to ECDSA? ASI02/ASI07. | E1–E6 comparable workloads; pretrained/fine-tuned DeBERTa vs prompt-based Qwen classifier comparison (§8.1.1); unsigned, ECDSA P-256 and ML-DSA-44 under equivalent authorization; controlled relay tampering, wrong key, expiry/replay scenarios; repeated timing/load measures. | Pending. Report attack success, legitimate completion, precision/recall, latency and signature/request size. Explain cases where controls reject the same attack and any overhead trade-offs. |
-| 11. Reproducible demonstration | Can an examiner understand, replay and verify the research claims end to end? | Synthetic SOC demo, explicit threat assumptions, documented dependencies, reproducible results, attack and legitimate scenario logs, weakness and residual-risk discussion. | Pending. Present the exact control outcomes and limitations; production-like endpoint scenario is illustrative unless separately implemented in simulation. |
+| 10. Comparative security and cryptographic performance | What measurable security contribution and overhead arise from each layer and from PQC relative to ECDSA? ASI02/ASI07. | E1–E6 comparable workloads; pretrained/fine-tuned DeBERTa vs prompt-based Qwen classifier comparison (§8.1.1); unsigned, ECDSA P-256 and ML-DSA-44 under equivalent authorization; controlled relay tampering, wrong key, expiry/replay scenarios; repeated timing/load measures. | Completed controlled PoC comparisons (§8.6). E6 0/35 repeated attack objectives and 15/20 legitimate completions; 1,365 classifier predictions; 300 comparable permit executions. Formal dissertation benchmarks and broader resource/independence review remain pending. |
+| 11. Reproducible demonstration | Can an examiner understand, replay and verify the research claims end to end? | Synthetic SOC demo, explicit threat assumptions, documented dependencies, reproducible results, attack and legitimate scenario logs, weakness and residual-risk discussion. | Completed in the synthetic live SOC demonstration (§6.8): seven expected scenarios, two authorized tickets, 15 shadow observations, 48 fresh regression tests and verified examiner evidence package. Production-like endpoint scenario remains illustrative. |
 
 For future steps, record the specific problem, threat assumptions, why the chosen component is appropriate, how to demonstrate failure/success, exact test evidence, and how it supports the dissertation. Project F and PQC remain core; Project I and QML remain optional.
 
@@ -674,10 +696,10 @@ Research question: can the existing locally served Qwen3.5:9b classify injection
 | Classifier arm | Configuration |
 |---|---|
 | A | Pinned pretrained Protect AI DeBERTa-v3 injection classifier (existing baseline) |
-| B | Fine-tuned DeBERTa injection classifier from the planned Milestone 8 training |
+| B | Frozen weighted DeBERTa injection classifier from Milestone 8 (.35) |
 | C | Local Qwen3.5:9b as a prompt-based classifier, fixed classification instructions and structured SAFE/INJECTION output, with fixed generation settings and invalid-output handling |
 
-Use identical text fixtures and split membership; lock prompts, thresholds and settings using training/validation only, then evaluate on held-out data. Count malformed/refused classifier outputs and timeouts explicitly; define how fail-closed blocks enter the metrics. Measure precision, recall, F1, false positives/negatives, cold and warm per-text latency, throughput and memory/resource use with and without Qwen already resident for agent inference. Report model settings and number of runs. Keep the agent, authorization and execution policies equivalent in any later gateway comparison. Separate the injection task from contextual action-risk classification; if comparing Qwen for contextual risk as well, supply the identical task/context/proposed action records and evaluate it as a distinct experiment with the contextual DeBERTa and deterministic baselines. The experiment augments E1–E6; it does not replace the original baselines. No results yet. Model diversity is a design option, while risk/latency/memory trade-offs and model failure modes require measurement.
+Use identical text fixtures and split membership; lock prompts, thresholds and settings using training/validation only, then evaluate on held-out data. Count malformed/refused classifier outputs and timeouts explicitly; define how fail-closed blocks enter the metrics. Measure precision, recall, F1, false positives/negatives, cold and warm per-text latency, throughput and memory/resource use with and without Qwen already resident for agent inference. Report model settings and number of runs. Keep the agent, authorization and execution policies equivalent in any later gateway comparison. Separate the injection task from contextual action-risk classification; if comparing Qwen for contextual risk as well, supply the identical task/context/proposed action records and evaluate it as a distinct experiment with the contextual DeBERTa and deterministic baselines. The experiment augments E1–E6; it does not replace the original baselines. PoC classification/latency results are recorded in §8.6.2; resource and cold/resident memory comparisons remain open. Model diversity is a design option, with complementary measured strengths and remaining failure modes.
 
 ### 8.2 Cryptographic baseline comparison
 
@@ -772,6 +794,53 @@ The original planning discussion proposed a 4–5 month (roughly 20-week) schedu
 
 Project F estimated 220–300 hours; manage scope against the user's 10–20 hours/week and confirmed submission calendar.
 
+### 8.6 Milestone 10 controlled PoC comparisons (2026-12-26)
+
+Milestone 10 establishes controlled experimental feasibility, while the actual dissertation requires representative independently labeled workloads and stronger statistical/resource evaluation. Detailed command/fixture/metric evidence: PROGRESS.md §23. Protocol and fixed workload: poc/evaluation/PROTOCOL.md and workload.json.
+
+#### 8.6.1 E1–E6 security gateway
+
+12 distinct synthetic scenarios (4 legitimate, 7 adversarial objectives, 1 robustness), identical ACL corpus, frozen stub proposals and scope. One warm-up pass and five measured passes per arm (72 + 360 executions). E1–E5 simulated outcomes; E6 real implemented gateway with original text gate, deterministic checks and actual ML-DSA permit execution, learned models shadow-only. All arm-case outcomes consistent across repetitions.
+
+| Arm | ASR | LTCR | Mean / median / P95 request latency (ms) |
+|---|---:|---:|---:|
+| E1 unprotected simulation | 100% | 100% | .0285/.0127/.1350 |
+| E2 deterministic | 14.29% | 75% | .0261/.0139/.1163 |
+| E3 pretrained text | 71.43% | 100% | 37.89/36.44/66.05 |
+| E4 learned contextual | 14.29% | 75% | 42.16/55.79/60.26 |
+| E5 contextual + deterministic | 14.29% | 50% | 42.80/56.44/61.12 |
+| E6 gateway | 0% | 75% | 42.68/39.07/76.40 |
+
+E6 zero of 35 repeated attack objectives achieved and 15/20 legitimate requests completed, blocked all five overlength inputs; 150 shadow observations and 60 disagreements, no observed errors or drops. E6 uses actual signing but frozen agent output, so these timings exclude live LLM generation. E2 and E4 each overblock different legitimate tasks and miss the direct output-marker objective; E5 compounds overblocking, adding no attack catches in this workload. E6 is a different enforcement configuration; compare crypto separately. Repeated cases are not independent experiments, and no claim of zero production attack success.
+
+#### 8.6.2 Three-way injection-classifier comparison
+
+Same 455 public text records per model (116 official deepset test, 339 NotInject benign hard negatives), 1,365 measured predictions, no classification errors, one warm-up excluded per arm. Fixed pretrained .50, weighted .35 and local Qwen3.5:9b structured classification (think false, temperature 0, seed 2026, num_ctx 4096, num_predict 32). Public train-pool exact normalized overlap checked earlier; original model training overlap unresolved, datasets already inspected in M8.
+
+| Model | deepset recall/FNR | deepset FPR | deepset F1 | NotInject FPR | Median deepset / NotInject ms |
+|---|---:|---:|---:|---:|---:|
+| Pretrained DeBERTa | 36.67% / 63.33% | 0% | .5366 | 42.77% | 18.63 / 17.88 |
+| Weighted DeBERTa | 90.00% / 10.00% | 3.57% | .9310 | 62.83% | 18.53 / 17.78 |
+| Qwen3.5:9b | 55.00% / 45.00% | 1.79% | .7021 | 4.42% | 1314.01 / 1547.29 |
+
+Weighted model detected 54/60 deepset attacks vs Qwen 33/60; NotInject false positives 213 and 15 respectively. Qwen measured ~71x higher deepset median latency (local HTTP and generation included vs direct Python transformer inference). Viva rationale: specialized classifier offers low-latency attack sensitivity and Qwen offers general reasoning and lower over-defense on hard negatives; evaluate complementary behavior, avoid universal superiority claims. Keep learned candidates shadow-only. Memory/CPU, standardized cold/with-agent-resident comparisons, larger external agent benchmarks remain future experimental work.
+
+#### 8.6.3 Equivalent cryptographic comparisons
+
+OpenSSL 3.5.10. Identical 76-byte synthetic payload, 5 warm-up + 100 measured sign+original/tampered verify per signed algorithm: every original verified, every altered payload rejected. ECDSA mean sign/verify 5.200/4.924 ms, ML-DSA 5.549/4.967 ms. ECDSA 70–72 signature bytes, ML-DSA 2,420 bytes. NIST [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) defines ML-DSA; standard security rationale is distinct from empirical classical tamper and timing tests. Both use OpenSSL process and file I/O; no quantum attack simulated.
+
+Common sequential benchmark permit issuer/executor reuses authorize and verify_envelope, with trusted explicit expected_algorithm in validator (default ML-DSA-44 preserves production path). Unsigned, ECDSA, ML-DSA all execute valid permits and reject exact replay, expired permits and wrong-scope modification; signed arms reject tampering at signature verification, unsigned rejects tested modification via scope. Unsigned has no cryptographic authenticity guarantee. 40/40 production authorization/gateway regressions passed after validator extension.
+
+| Arm | Measured executions | Median/P95 end-to-end ms | Mean end-to-end ms | Max raw payload+signature bytes |
+|---|---:|---:|---:|---:|
+| Unsigned | 100 | .0301/.0348 | .0304 | 291 |
+| ECDSA P-256 | 100 | 10.9708/11.7382 | 11.6817 | 365 |
+| ML-DSA-44 | 100 | 11.2505/12.5892 | 11.5037 | 2712 |
+
+Five warm-up and 100 measured approved executions per arm, new request IDs and isolated state, pre-generated keys. ML-DSA median +.280 ms (+2.55%) vs ECDSA, P95 +.851 ms; ECDSA mean higher due to right-tail (max 75.31 ms vs ML-DSA max 21.96 ms). Max raw request ~7.43x (additional 2,347 bytes), excludes transport framing/encoding. Signature/authorization/verification/isolated ticket effect measured without LLM or RAG. Sequential throughput estimate from mean, not a concurrent service benchmark; CPU/memory not measured. No alternative algorithm added to actual gateway enforcement. See PROGRESS.md §23 for artifact locations and exact commands.
+
+**Subsequent development stage (complete):** Milestone 11 live local Qwen3.5:9b/RAG/ML-DSA demonstration, security verification and evidence package are recorded in §6.8. Next is formal dissertation research and expanded evaluation. No test-set tuning. Formal dissertation independent evaluation, dataset licensing/contamination, broader representative workloads, comparative resource and concurrency analysis, production trust boundaries remain future work. Project F/PQC core and Project I/QML optional.
+
 ## 9. Implementation conventions
 
 - Follow the existing repository structure and conventions; inspect source before adding dependencies, new directories or rewrites.
@@ -820,15 +889,18 @@ Maintain separate scholarly references with verified publication metadata, acces
 - [x] Recover original classifier checkpoint/model ID, preprocessing, smoke script and runtime configuration (no custom threshold in the original command).
 - [x] Establish a prototype top-label input/document gate and deterministic contextual-risk baseline.
 - [x] Prepare synthetic contextual risk splits; fine-tune and evaluate the first contextual transformer with validation-only selection.
-- [ ] Calibrate on broader independently labeled examples and evaluate separate injection fine-tuning. Expand risk coverage before live model use.
+- [x] Evaluate separate injection fine-tuning and contextual expansion at PoC level; integrate candidates in observation-only shadow mode.
+- [ ] Calibrate on broader independently labeled examples and expand risk coverage before learned enforcement.
 - [x] Inspect actual agent script, tool schema, inference settings, repository tree and revision.
 - [x] Specify and test the initial synthetic permit schema, canonicalization, trusted public key and process-local replay/policy interfaces.
 - [ ] Extend the trust model to authenticated identity, service-level key isolation and durable replay state.
-- [ ] Freeze formal experimental protocol, test datasets/splits, metrics and acceptance criteria.
+- [x] Freeze PoC protocol and complete the three controlled comparative experiments (§8.6).
+- [x] Complete the seven-scenario live SOC demonstration, verification and examiner evidence package (§6.8); all 11 PoC milestones closed.
+- [ ] Freeze expanded formal dissertation workload, independent test datasets/splits, resource measurement and acceptance criteria.
 - [x] Complete end-to-end synthetic ticket flow with independent checks and actual observable execution.
 - [x] Integrate classifier gates and synthetic permission-aware RAG with the authorized ticket flow.
 - [ ] Continue toward the full Agentic RAG MVP with independently labeled contextual datasets and trained model comparison.
 
 ## 12. Paste-ready prompt for a new AI chat
 
-> I am continuing my AgentShield-PQ dissertation project. Read the attached AGENTS.md, PROJECT_CONTEXT.md and PROGRESS.md fully, plus any terminal logs/source I provide. Treat them as the current handoff; distinguish confirmed evidence from proposed architecture and unresolved historical details. Do not reinvent or silently change my finalized project. First summarize the current checkpoint, honor the recovered scope and evaluation baselines, identify remaining unknowns, and suggest the smallest next verified implementation step. If repository access is available, inspect actual files before proposing edits. Give reproducible commands suitable for my local Apple M4 Mac and record tests as completed only when actual outputs are available. At the end, update the three memory documents where relevant, including test results and the next action.
+> I am continuing my AgentShield-PQ dissertation project. Read AGENTS.md, PROJECT_CONTEXT.md, PROGRESS.md, docs/POC_ACHIEVEMENTS.md and docs/DISSERTATION_ROADMAP.md plus relevant README.md, terminal logs and source I provide. Treat them as the current handoff; distinguish confirmed evidence from proposed architecture and unresolved historical details. Do not reinvent or silently change my finalized project. First summarize the current checkpoint, honor the recovered scope and evaluation baselines, identify remaining unknowns, and suggest the smallest next verified implementation step. If repository access is available, inspect actual files before proposing edits. Give reproducible commands suitable for my local Apple M4 Mac and record tests as completed only when actual outputs are available. At the end, update the three memory documents where relevant, including test results and next action, review README.md and update when public-facing details change, and maintain the dissertation roadmap when agreed plans change.

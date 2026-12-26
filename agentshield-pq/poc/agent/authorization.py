@@ -152,7 +152,8 @@ def verify_signature(permit, public_key):
         raise AuthorizationError("signature verification failed")
 
 
-def verify_envelope(permit, scope):
+# def verify_envelope(permit, scope):
+def verify_envelope(permit, scope, *, expected_algorithm="ML-DSA-44"):
     try:
         envelope = json.loads(permit.payload)
     except (UnicodeError, ValueError) as exc:
@@ -163,7 +164,8 @@ def verify_envelope(permit, scope):
         or canonical_payload(envelope) != permit.payload
         or type(envelope["version"]) is not int
         or envelope["version"] != 1
-        or envelope["algorithm"] != "ML-DSA-44"
+        # or envelope["algorithm"] != "ML-DSA-44"
+        or envelope["algorithm"] != expected_algorithm
         or envelope["audience"] != AUDIENCE
     ):
         raise AuthorizationError("invalid permit envelope")

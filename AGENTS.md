@@ -14,6 +14,12 @@
 - Favor incremental reproducible work on the Apple M4 Mac, public or synthetic datasets, pretrained model fine-tuning, a real-time working prototype, and rigorous comparative analysis. Discuss material changes in scope, architecture or evaluation with the researcher.
 - Keep the working title and research objectives in PROJECT_CONTEXT.md. Formal approval, exact deadlines and detailed historical PoC instructions remain open. Use [PROJECT_CONTEXT.md §7.1–7.4](PROJECT_CONTEXT.md#71-owasp-risk-mapping-for-the-dissertation) for OWASP mappings, use cases, threat assumptions, milestone problem statements and viva preparation.
 
+## Dissertation research phase
+
+- Use [docs/POC_ACHIEVEMENTS.md](docs/POC_ACHIEVEMENTS.md) as the chronological record of the 11 completed PoC milestones and [docs/DISSERTATION_ROADMAP.md](docs/DISSERTATION_ROADMAP.md) as the proposed research sequence. The roadmap is indicative, not an approved schedule or additional mandatory scope.
+- Begin at D1.1 with academic constraints, guide/scope confirmation and baseline inventory, then literature search/matrix and dataset audit. Preserve existing PoC evidence; new training or threshold changes require validation and genuinely new held-out research evaluation. Keep contextual-action and injection labels distinct, independent policy and ML-DSA enforcement authoritative. Project F/PQC core; Project I/QML optional.
+- Retain the researcher-led step-by-step collaboration model through literature review, dataset selection/annotation, methodology, evaluation and writing. Review and amend the detailed roadmap when the researcher agrees to material changes; review public-facing README at the same documentation boundaries.
+
 ## Researcher-led implementation and viva preparation
 
 The researcher requested hands-on learning starting after the first autonomous PoC implementation milestones. Use the current walkthrough numbering in PROJECT_CONTEXT.md §7.4 and the learning checkpoint in PROGRESS.md.
@@ -97,7 +103,7 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/classifier/evaluate_injection
 
 The reproduced evaluation uses already frozen configurations. Keep training and final evaluation separate in new experiments; apply the researcher-led workflow.
 
-## Milestone 9 completion and Milestone 10 continuation
+## Milestone 9 completion and Milestone 10 benchmarks
 
 The native gateway optional ShadowCapture publishes reached-stage observations to a bounded queue; worker inference is separate from enforcement. Preserve the frozen weighted injection .35 and contextual .05 benchmarks and original active injection/authorization/ML-DSA checks. Native combined demo produced 6 scored observations/3 disagreements, zero reported drops or capture errors, authorized low executed and out-of-scope high blocked. Researcher verified 40/40 gateway/crypto and 8/8 contextual tests. Maintain this functional boundary. Queue/capture errors and discarded observation counts are diagnostic; no new authority. Shared-process worker and synchronous snapshot costs require separate measurement, and the test harness uses synthetic content and a stub agent. Keep shadow input content transient and only metadata/scores in local ignored logs.
 
@@ -108,7 +114,33 @@ python -B -m unittest discover -s poc/agent -p 'test_*.py' -v
 python -B -m unittest discover -s poc/contextual_risk -p 'test_*.py' -v
 ```
 
-Next researcher-led step is M10.1 freeze benchmark protocol and workloads under PROJECT_CONTEXT.md §8.1–8.2, including E1–E6 AI security configurations, pretrained/fine-tuned DeBERTa versus Qwen3.5:9b, and equivalent unsigned/ECDSA P-256/ML-DSA-44 permit comparisons. Measure attack success/legitimate completion and classifier risk metrics, repeated latency/size/resource evidence under comparable conditions; distinguish offline detection, decision simulation and actual execution. Preserve M9 demo and tests; new held-out evaluation for subsequent model optimization. M11 demo remains. Project F and PQC core; Project I and QML optional.
+M10 PoC protocol and three comparisons are complete (PROGRESS.md §23; PROJECT_CONTEXT.md §8.6). Preserve poc/evaluation/PROTOCOL.md, fixed workload.json, sources and local ignored results. E1–E6 measured 360 requests (12 distinct cases, five repetitions), E6 ASR 0/35 and LTCR 15/20, median 39.07 ms. Classifier comparison 455/model: weighted DeBERTa recall 90%, median 18.53 ms; Qwen recall 55%, median 1314.01 ms, lower NotInject FPR 4.42% vs 62.83%. Cryptographic comparison 100 operations/arm, ML-DSA median permit latency 11.25 ms vs ECDSA 10.97 ms; max raw request 2712 vs 365 bytes; all benchmark arms reject replay/expiry, signed arms detect tamper. Researcher reran 40/40 gateway/crypto regressions. No candidate model promotion or alternative signing algorithm in production gateway; verify_envelope expected_algorithm is explicit trusted lab parameter with default ML-DSA-44. Unsigned/ECDSA mock executor confined to evaluation. Do not treat repeated same fixtures as independent or claim memory/CPU/concurrent-load measurements that were not performed.
+
+Researcher-run M10 reproduction commands (from agentshield-pq with .venv active; avoid overwriting preserved evidence; Qwen requires local Ollama):
+```bash
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/evaluation/repeated_evaluation.py
+python poc/evaluation/evaluate_qwen.py
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/evaluation/evaluate_deberta.py
+python poc/evaluation/crypto_performance.py
+python poc/evaluation/crypto_replay_expiry.py
+python poc/evaluation/crypto_execution_benchmark.py
+```
+
+The DeBERTa comparator references the existing Qwen run directory for exact input checksums; align that explicit path if using a new run. Keep raw results local, record paths/checksums, and preserve existing frozen configurations. M11 is complete; see the final PoC checkpoint below. Broad external independent workload, memory/CPU/production evaluation and dissertation statistics remain open. Project F/PQC core; Project I/QML optional.
+
+## Milestone 11 completion and dissertation continuation
+
+The researcher completed the dedicated live SOC demonstration (PROGRESS.md §25, PROJECT_CONTEXT.md §6.8), 7/7 expected scenarios, four actual Qwen3.5:9b calls, exactly INC-001 low and INC-002 high authorized with verified 2,420-byte ML-DSA signatures. Native shadow worker scored 15 observations, six disagreements, zero reported errors/drops. Final evidence verifier confirmed seven consistent scenario and 15 shadow records, and reran 40/40 authorization/gateway and 8/8 contextual tests. Preserve the original gateway authority and observation-only model boundary. No requirement to repeat prior PoC milestones unless needed for new research work.
+
+Researcher-run reproduction (from agentshield-pq with .venv active, local Ollama and pinned checkpoint prepared):
+```bash
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python poc/demo/soc_demo.py
+python poc/demo/verify_demo.py "results/soc_demo/<timestamp>"
+python poc/demo/package_demo.py "results/soc_demo/<timestamp>"
+```
+Use the actual printed timestamp and completed M10 evaluation result paths in package_demo.py; align its Qwen/DeBERTa run paths if the comparison is reproduced. The exact verified local package is results/soc_demo/20261226_160356_952786/examiner_package_20261226_161147.zip (SHA-256 c9f0c6bc6a26b26a672e92afd2392b5a5651bd29ba700f32b26a75b6735d3450). Package manifest contains 24 verified files; ZIP matches every file plus the manifest. Keep result package local/ignored, keys out of commits, and do not regenerate evidence unnecessarily. Package is evidence companion to repository source/protocol.
+
+All 11 PoC milestones are complete. Next phase is researcher-led dissertation planning and formal expanded evaluation: refine research questions/hypotheses, confirm institutional requirements and scholarly sources, obtain independently labeled representative datasets and agent/tool benchmarks, audit licenses/model training contamination, evaluate model improvements on new untouched groups, and measure resource/production and statistical trade-offs. Keep the actual gateway's deterministic authorization/ML-DSA enforcement and shadow models as signals until further evidence. Project F/PQC core, Project I/QML optional.
 
 ## Maintain project memory
 
@@ -117,4 +149,5 @@ After every meaningful development session:
 - Update PROGRESS.md with date, goal, changed files, exact commands, actual test results (including failures/skips), evidence, decisions and rationale, blockers, and next smallest action with acceptance criteria. Preserve previous results and explicitly correct stale claims.
 - Update PROJECT_CONTEXT.md when durable scope, architecture, research decisions, dependencies or experimental design change. Mark proposed versus confirmed details.
 - Update AGENTS.md for changes to collaboration instructions, repository conventions and regular build/test commands.
-- Cross-check all three files. Distinguish newly run tests from historical evidence and keep evidence traceable. Maintain README.md as the public-facing project overview with observed findings, current limitations and quick-start instructions; keep dissertation abstract revisions under docs/ABSTRACT.md.
+- Review README.md whenever updating AGENTS.md, PROJECT_CONTEXT.md and PROGRESS.md. Update README.md when public-facing status, architecture, capabilities, meaningful results, limitations, roadmap, dependencies or reproduction commands change. Keep it current and concise for GitHub visitors; detailed evidence stays in the project memory and original abstract in docs/ABSTRACT.md.
+- Cross-check the four Markdown files and referenced commands/paths. Distinguish newly run tests from historical evidence and keep evidence traceable. Record whether the README needed changes in PROGRESS.md for meaningful documentation updates.
